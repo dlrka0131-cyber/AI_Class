@@ -360,6 +360,19 @@
     transition: transform .12s, background .2s;
   }
   .trans:hover { transform: translateY(-2px); background: #a8cdfd; }
+  /* 문장을 고쳤는데 아직 다시 번역 안 했을 때 */
+  .edit-hint { margin: -2px 18px 4px; font-size: .95rem; font-weight: 700; color: #7c6fd6; }
+  .stale-note, .ok-note {
+    margin: 0 14px 6px; padding: 10px 14px; border-radius: 14px;
+    font-size: 1.05rem; font-weight: 800; line-height: 1.45;
+    animation: pop .25s ease-out;
+  }
+  .stale-note { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+  .ok-note { background: #d1fae5; color: #065f46; border: 2px solid #6ee7b7; }
+  .result.stale { opacity: .3; }
+  .trans.nudge { background: #93c5fd; animation: nudge 1s ease-in-out infinite; }
+  @keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .copy.locked { background: rgba(255,255,255,.8); color: #8f8bb3; box-shadow: none; transform: none; cursor: not-allowed; }
   .trans:disabled { opacity: .6; cursor: wait; transform: none; }
 
   .modal {
@@ -580,7 +593,8 @@
 
     <div class="pair">
       <div class="box-in">
-        <div class="box-title">✏️ 내 문장 (직접 고쳐도 돼요)</div>
+        <div class="box-title">✏️ 내 문장 (더 넣고 싶은 걸 써요)</div>
+        <div class="edit-hint" id="editHint" hidden>💡 더 넣고 싶은 게 있으면 써 넣고 🌏 번역하기!</div>
         <textarea id="input" maxlength="2000" placeholder="1단계에서 만든 문장이 여기에 들어와요. 직접 써도 돼요!"></textarea>
         <div class="tools">
           <button class="ib" id="clear" title="지우기">🧽 지우기</button>
@@ -592,6 +606,8 @@
 
       <div class="box-out">
         <div class="box-title">🌏 영어 번역</div>
+        <div class="stale-note" id="staleNote" hidden>✏️ 문장을 고쳤네요! 🌏 번역하기를 눌러야 영어도 바뀌어요</div>
+        <div class="ok-note" id="okNote" hidden>✅ 고친 문장으로 번역했어요! 이제 복사해요</div>
         <div class="result placeholder" id="output" aria-live="polite">번역 결과가 여기에 나와요</div>
         <div class="tools">
           <span class="meta" id="engine"></span>
@@ -721,13 +737,28 @@
     tgt.value = 'en';
     input.value = sentence;
     updateCount();
-    run().then(() => {
+    run({ quiet: true }).then(() => {
       if (window.innerWidth < 900) output.closest('.step').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 
   let lastResult = '';
   let lastDetected = '';
+  let lastSource = '';   // 마지막으로 번역한 '내 문장'
+  let okTimer = null;
+
+  // 번역한 뒤 내 문장을 고쳤는지 (원래대로 되돌리면 다시 false)
+  function isStale() { return !!lastResult && input.value.trim() !== lastSource; }
+
+  function updateStale() {
+    const stale = isStale();
+    $('staleNote').hidden = !stale;
+    $('editHint').hidden = !lastResult || stale;
+    output.classList.toggle('stale', stale);
+    goBtn.classList.toggle('nudge', stale);
+    copyBtn.classList.toggle('locked', stale);
+    if (stale) { $('okNote').hidden = true; clearTimeout(okTimer); }
+  }
 
   function toast(msg) {
     const t = $('toast');
@@ -916,8 +947,9 @@
     copyBtn.disabled = !lastResult;
   }
 
-  async function run() {
+  async function run(opts = {}) {
     const text = input.value.trim();
+    const edited = !opts.quiet && isStale();
     if (!text) { input.focus(); toast('번역할 내용을 먼저 입력하세요'); return; }
     if (src.value === tgt.value) { toast('두 언어가 같아요. 다른 언어를 골라 주세요'); return; }
 
@@ -926,6 +958,7 @@
     try {
       const r = await translate(text, src.value, tgt.value);
       lastResult = r.text;
+      lastSource = text;
       lastDetected = r.detected;
       output.textContent = r.text;
       output.className = 'result';
@@ -934,12 +967,19 @@
         ? `감지: ${NAME[r.detected]}` : '';
     } catch (e) {
       lastResult = '';
+      lastSource = '';
       output.textContent = '지금 번역하는 사람이 많아서 잠깐 막혔어요 😢\n10초 뒤에 다시 눌러 주세요.';
       output.className = 'result error';
       $('engine').textContent = '';
     } finally {
       setBusy(false);
       resetCopy();
+      updateStale();
+      if (edited && lastResult) {
+        $('okNote').hidden = false;
+        clearTimeout(okTimer);
+        okTimer = setTimeout(() => { $('okNote').hidden = true; }, 5000);
+      }
     }
   }
 
@@ -978,6 +1018,7 @@
 
   copyBtn.addEventListener('click', async () => {
     if (!lastResult) return;
+    if (isStale()) { toast('먼저 🌏 번역하기를 눌러 주세요'); goBtn.focus(); return; }
     if (await copyText(lastResult)) {
       // [확인]을 눌러야 사라져요 → 학생들이 안내를 꼭 읽게
       copyBtn.classList.add('done');
@@ -1005,7 +1046,7 @@
     resetCopy();
   });
 
-  input.addEventListener('input', updateCount);
+  input.addEventListener('input', () => { updateCount(); updateStale(); });
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
   });
@@ -1016,17 +1057,20 @@
     const from = src.value === 'auto' ? (lastDetected || 'ko') : src.value;
     src.value = tgt.value;
     tgt.value = from === tgt.value ? 'en' : from;
-    if (lastResult) { input.value = lastResult; updateCount(); run(); }
+    if (lastResult) { input.value = lastResult; updateCount(); run({ quiet: true }); }
   });
 
   $('clear').addEventListener('click', () => {
     input.value = '';
     lastResult = '';
+    lastSource = '';
+    $('okNote').hidden = true;
     output.textContent = '번역 결과가 여기에 나와요';
     output.className = 'result placeholder';
     $('detected').textContent = '';
     $('engine').textContent = '';$('back').classList.remove('show');
     resetCopy();
+    updateStale();
     updateCount();
     input.focus();
   });
