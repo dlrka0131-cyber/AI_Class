@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI와 함께한 숙제 시간 · 8차시</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --board:#1b3350;      /* 쪽빛 */
+  --board-d:#12233a;
+  --chalk:#fbf3df;      /* 생한지 */
+  --paper:#fffaf0;      /* 한지 */
+  --grid:#e8dbb9;       /* 한지 결 */
+  --ink:#2b211b;        /* 먹 */
+  --muted:#6e5f52;
+  --pencil:#2d5a8e;     /* 청 */
+  --pencil-d:#1d4068;
+  --hl:#f3c34f;         /* 황 */
+  --red:#c53a2b;        /* 주홍 */
+  --green:#2f7d63;      /* 옥색 */
+  --amber:#d99a1e;
+  --line:#dccfae;
+  --bg:#f2e8d0;
+  --dan-r:#c53a2b;--dan-g:#2f7d63;--dan-y:#e5b53a;--dan-b:#2d5a8e;--dan-w:#fffaf0;
+  --display:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --body:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{word-break:keep-all;overflow-wrap:break-word;margin:0;min-height:100vh;background-color:var(--bg);background-image:radial-gradient(rgba(120,85,40,.07) 1px,transparent 1.6px),radial-gradient(rgba(120,85,40,.045) 1px,transparent 1.6px),linear-gradient(115deg,rgba(255,255,255,.28),transparent 40%,rgba(160,120,60,.06));background-size:23px 23px,37px 37px,100% 100%;background-position:0 0,11px 17px,0 0;color:var(--ink);font:19px/1.7 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
+
+/* ---------- 상단 칠판 띠 ---------- */
+.top{background:var(--board);color:var(--chalk);position:sticky;top:0;z-index:20;border-bottom:0;box-shadow:0 3px 0 var(--ink)}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.back{color:var(--chalk);text-decoration:none;font-size:16px;opacity:.85;border:1px dashed rgba(247,246,239,.45);padding:4px 12px;border-radius:999px}
+.back:hover{opacity:1;background:rgba(255,255,255,.08)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.step{font-size:15px;padding:2px 12px;border-radius:999px;border:1px solid rgba(247,246,239,.35);opacity:.65}
+.step.on{background:var(--hl);color:#2a2400;border-color:var(--hl);opacity:1;font-weight:700}
+.step.done{opacity:1;border-color:#9fd9bb;color:#c9f0dc}
+
+/* 단청 띠 */
+.top::after{content:"";display:block;height:12px;background:
+  linear-gradient(var(--chalk),var(--chalk)) 0 3px/100% 1px no-repeat,
+  linear-gradient(var(--chalk),var(--chalk)) 0 8px/100% 1px no-repeat,
+  repeating-linear-gradient(90deg,var(--dan-r) 0 28px,var(--dan-g) 28px 56px,var(--dan-y) 56px 84px,var(--dan-b) 84px 112px);
+  border-top:2px solid var(--ink)}
+main{max-width:1280px;margin:0 auto;padding:26px 24px 90px}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em;line-height:1.3;margin:0}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+h3{font-size:24px}
+p{margin:0 0 .7em}
+.muted{color:var(--muted)}
+.small{font-size:16px}
+
+/* ---------- 버튼 ---------- */
+.btn{background:var(--pencil);color:#fff;border:0;border-radius:14px;padding:12px 26px;font-weight:700;font-size:19px;box-shadow:0 4px 0 var(--pencil-d);transition:transform .08s,box-shadow .08s}
+.btn:hover{background:#3563dc}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pencil-d)}
+.btn.big{font-size:24px;padding:16px 38px;border-radius:18px}
+.btn.ghost{background:var(--paper);color:var(--pencil-d);border:2px solid var(--pencil);box-shadow:none}
+.btn.small{font-size:16px;padding:7px 16px;box-shadow:0 3px 0 var(--pencil-d);border-radius:11px}
+.btn[disabled]{background:#b9c0cf;box-shadow:0 4px 0 #98a0b2;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--pencil-d);text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:4px 6px}
+
+/* ---------- 시작 화면 ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding-top:20px}
+.hero .tag{display:inline-block;background:var(--board);color:var(--chalk);padding:3px 16px;border-radius:999px;font-size:16px;margin-bottom:14px}
+.hero h1 span.hlmark{background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.hero p.lead{font-size:23px;margin:16px 0 10px}
+.rules{list-style:none;padding:0;margin:18px 0 28px;display:grid;gap:10px}
+.rules li{display:flex;gap:12px;align-items:flex-start}
+.rules b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pencil);color:#fff;display:grid;place-items:center;font-size:16px;margin-top:2px}
+.hero-card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:22px 24px;box-shadow:8px 8px 0 var(--board);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 34px;background-position:0 12px}
+.hero-card h3{background:var(--paper);display:inline-block;padding:0 8px;margin-bottom:8px}
+.hero-card .hline{display:block;background:var(--paper);padding:2px 8px;margin:6px 0;border-radius:4px}
+
+/* ---------- 숙제 화면 ---------- */
+.hw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+.panel{background:var(--paper);border:2px solid var(--ink);border-radius:20px;overflow:hidden}
+.chatpanel{display:flex;flex-direction:column;min-height:420px}
+.chathead{display:flex;gap:12px;align-items:center;padding:12px 18px;background:#efe4c6;border-bottom:3px double var(--ink)}
+.chathead small{display:block;color:var(--muted);font-size:15px;line-height:1.3}
+.avatar{flex:none;width:44px;height:44px;border-radius:12px;background:var(--pencil);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:.5px;border:2px solid var(--ink)}
+.avatar.sm{width:34px;height:34px;font-size:13px;border-radius:9px}
+.chat{flex:1;padding:18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:520px;background:#fbf4e1}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:100%}
+.msg.me{justify-content:flex-end}
+.bubble{background:var(--paper);border:2px solid var(--ink);border-radius:6px 18px 18px 18px;padding:12px 16px;max-width:92%}
+.msg.me .bubble{background:var(--pencil);color:#fff;border-radius:18px 6px 18px 18px;font-weight:700}
+.answertext{word-break:keep-all;white-space:pre-wrap;margin:0 0 8px;font-size:19px}
+.react{font-size:15px;color:var(--muted);margin-bottom:8px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dots span{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin:0 3px;animation:blink 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.qbtns{display:grid;gap:8px;padding:14px 18px 18px;border-top:2px dashed var(--line);background:var(--paper)}
+.qbtn{text-align:left;background:var(--paper);border:2px solid var(--pencil);color:var(--pencil-d);border-radius:12px;padding:10px 14px;font-weight:700;font-size:18px}
+.qbtn:hover{background:#eef3ff}
+.qbtn[disabled]{border-color:#b6bfd3;color:#7b8498;background:#f2f4f9;cursor:default}
+
+.sheetpanel{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 34px;position:relative}
+.sheethead{background:var(--board);color:var(--chalk);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheethead h3{font-size:22px}
+.timer{font-size:16px;background:rgba(255,255,255,.14);padding:3px 12px;border-radius:999px;white-space:nowrap}
+.timer.end{background:var(--red);color:#fff}
+.sheetbody{padding:12px 18px 18px;display:grid;gap:12px}
+.field label{display:block;font-weight:700;font-size:17px;background:var(--paper);width:fit-content;padding:0 6px;border-radius:4px}
+.field textarea{width:100%;min-height:104px;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.92);resize:vertical;line-height:1.55;font-size:18px}
+.hw1{max-width:960px;margin:0 auto}
+.hwtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.pds{display:flex;gap:8px}
+.pd{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:grid;place-items:center;font-weight:800;opacity:.55}
+.pd.now{background:var(--hl);opacity:1}.pd.done{background:var(--board);color:var(--chalk);opacity:1}
+.hwtop .timer{background:var(--board);color:var(--chalk)}
+.hwtop .timer.end{background:var(--red)}
+.qcard{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 34px}
+.qhead{background:var(--board);color:var(--chalk);padding:12px 20px;font-weight:800;font-size:20px}
+.qbody{padding:26px 28px 24px}
+.qs{word-break:keep-all;font-size:clamp(24px,3.2vw,32px);font-weight:800;line-height:1.5;margin:0 0 26px;background:rgba(255,254,251,.9)}
+.oxn{margin-right:10px;color:var(--board)}
+.oxrow{display:flex;gap:18px;justify-content:center;margin-bottom:28px}
+.oxb{width:130px;height:104px;border-radius:20px;border:3px solid var(--ink);background:var(--paper);font-family:var(--display);font-weight:800;font-size:64px;line-height:1;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s}
+.oxb:active{transform:translateY(3px)}
+.oxb.o{color:#1c6fd1}.oxb.x{color:var(--red)}
+.oxb.on.o{background:#1c6fd1;color:#fff}.oxb.on.x{background:var(--red);color:#fff}
+.caret{display:inline-block;width:2px;height:1.1em;background:currentColor;margin-left:2px;vertical-align:-.15em;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+#qbub{cursor:pointer;min-height:2.9em}
+.qask{text-align:center;margin:0 0 20px}
+.btn.pulse{animation:pulse 1.8s infinite}
+.btn.hot{background:var(--red);box-shadow:0 4px 0 #a31a2c}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.btn.pulse{animation:none}}
+.nudge{background:#fbebc4;border:2px solid var(--amber);border-radius:14px;padding:10px 16px;margin:-12px 0 18px;text-align:center;font-size:19px}
+.qfoot.end{justify-content:flex-end}
+.truth{margin:6px 0 8px;padding-left:22px}
+.truth li{margin:4px 0}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chatpanel .qfoot{padding:14px 18px 18px;border-top:2px dashed var(--line);background:var(--paper);justify-content:center}
+.sheetfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* ---------- 모달(확인 카드) ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,25,20,.55);display:grid;place-items:center;z-index:50;padding:18px}
+.modal[hidden]{display:none}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;max-width:640px;width:100%;padding:22px 26px 24px;box-shadow:10px 10px 0 var(--board);max-height:88vh;overflow:auto}
+.card h3{margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.card ul{margin:0 0 12px;padding-left:22px}
+.card li{margin-bottom:6px}
+.card .src{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.card .btnrow{text-align:right;margin-top:8px}
+
+/* ---------- 채점 화면 ---------- */
+.gradewrap{max-width:1000px;margin:0 auto}
+.gsheet{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 34px;border:2px solid var(--ink);border-radius:18px;padding:8px 22px 20px;box-shadow:8px 8px 0 var(--board)}
+.grow{position:relative;padding:16px 110px 16px 0;border-bottom:2px dashed var(--line)}
+.grow:last-child{border-bottom:0}
+.grow .lab{font-family:var(--display);font-weight:800;font-size:23px;background:var(--paper);display:inline-block;padding:0 8px;margin-bottom:4px}
+.grow .txt{background:rgba(255,254,251,.9);padding:4px 8px;border-radius:6px;font-size:18px;white-space:pre-wrap}
+.mark{position:absolute;right:6px;top:50%;width:92px;height:92px;margin-top:-46px;opacity:0}
+.mark svg{width:100%;height:100%;overflow:visible}
+.mark path{fill:none;stroke:var(--red);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260}
+.mark.ok path{stroke:var(--green)}
+.grow.show .mark{opacity:1}
+.grow.show .mark path{animation:draw .55s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.gnote.over{background:#fbe3dc;color:#8a2a1e}
+.gnote{margin-top:6px;font-size:16px;color:var(--muted);background:var(--paper);display:inline-block;padding:0 6px;border-radius:4px}
+.gmsg{margin:22px 0 14px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:16px 20px;font-size:21px;opacity:0;transition:opacity .4s}
+.gmsg.show{opacity:1}
+.gnext{opacity:0;transition:opacity .4s;text-align:center}
+.gnext.show{opacity:1}
+
+/* ---------- 찾기 화면 ---------- */
+.tabs{display:flex;gap:10px;margin:14px 0 18px;flex-wrap:wrap}
+.tab{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 18px;font-weight:700}
+.tab.on{background:var(--board);color:var(--chalk)}
+.tab .chk{color:var(--green);margin-left:6px}
+.find-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:22px;align-items:start}
+.answerbox{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:18px 20px}
+.answerbox .q{font-weight:800;margin-bottom:8px}
+.answer{white-space:pre-wrap;font-size:21px;line-height:2}
+.seg{cursor:pointer;border-radius:4px;padding:2px 0;transition:background .12s}
+.find .seg:hover{background:#fff4b0}
+.seg.pick{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.seg.wrong{background:#f7cfc7;box-shadow:0 0 0 2px #f7cfc7;text-decoration:underline wavy var(--red);text-underline-offset:5px;cursor:default}
+.answer.locked .seg{cursor:default}
+.answer.locked .seg:hover{background:inherit}
+.answer.locked .seg.pick:not(.wrong){background:var(--hl)}
+.sidebox{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:16px 20px}
+.callout{border-radius:14px;padding:12px 16px;margin:12px 0;font-size:19px}
+.callout.hit{background:#dcefe4;border:2px solid var(--green)}
+.callout.miss{background:#fbebc4;border:2px solid var(--amber)}
+.opts{display:grid;gap:10px;margin:10px 0}
+.opt{text-align:left;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:12px 16px;font-size:19px}
+.opt:hover{background:#f6ecd3}
+.opt.right{background:#dcefe4;border-color:var(--green)}
+.opt.nope{background:#fbd9d3;border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fixedline{background:var(--paper);border:2px dashed var(--green);border-radius:12px;padding:10px 14px;margin:10px 0}
+mark{background:var(--hl);padding:0 3px;border-radius:3px}
+
+/* ---------- 설명(이해 착각) ---------- */
+.narrow{max-width:1000px;margin:0 auto}
+.ratebtns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.ratebtn{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:18px 10px;font-size:20px;text-align:center}
+.ratebtn:hover{background:#f6ecd3}
+.ratebtn .em{display:block;font-size:38px;line-height:1.2}
+.qz{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.qz .qt{font-weight:800;margin-bottom:8px}
+.qz .row{display:flex;gap:10px;flex-wrap:wrap}
+.qz .row .opt{flex:1;min-width:140px;text-align:center}
+.opt.sel{background:#e6ecf3;border-color:var(--pencil)}
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.meter div{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;text-align:center}
+.meter b{display:block;font-family:var(--display);font-weight:800;font-size:34px;line-height:1.2}
+
+/* ---------- 공개 화면 ---------- */
+.devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.dev{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+.dev .em{font-size:34px;line-height:1}
+.dev b{display:block;font-size:20px}
+.dev p{margin:2px 0 0;color:var(--muted);font-size:17px;line-height:1.5}
+.words{background:var(--board);color:var(--chalk);border-radius:18px;padding:18px 22px;margin:16px 0}
+.words h3{color:var(--hl);margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--hl);color:#2a2400;border-radius:999px;padding:2px 16px;font-weight:800}
+.notice{background:var(--paper);border:2px dashed var(--ink);border-radius:16px;padding:14px 18px;margin:14px 0}
+
+/* ---------- 마무리 ---------- */
+.closing{background:var(--board);color:var(--chalk);border-radius:20px;padding:22px 24px 26px;margin-top:22px;text-align:center}
+.closing .ph{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,40px);color:var(--hl)}
+.closing p{margin:6px 0 0}
+.owner{text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(28px,4.2vw,42px);margin-top:14px}
+.owner span{background:linear-gradient(transparent 58%,rgba(255,224,102,.55) 58%)}
+
+/* ---------- 교사용 ---------- */
+.tbtn{position:fixed;left:10px;bottom:10px;z-index:40;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:999px;font-size:13px;padding:4px 10px;opacity:.35}
+.tbtn:hover{opacity:1}
+.tpanel{position:fixed;left:10px;bottom:46px;z-index:40;background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;max-width:420px}
+.tpanel[hidden]{display:none}
+.tpanel button{border:1px solid var(--ink);background:#f4f6fb;border-radius:8px;padding:3px 10px;font-size:15px}
+
+@media (max-width:900px){
+  .hero,.hw,.find-grid{grid-template-columns:1fr}
+  .devices,.inputs,.meter{grid-template-columns:1fr}
+  .ratebtns{grid-template-columns:1fr}
+  .grow{padding-right:0;padding-bottom:84px}
+  .mark{top:auto;bottom:6px;margin-top:0;right:6px;width:72px;height:72px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .mark path{stroke-dashoffset:0!important}
+}
+
+/* =========================================================
+   한국적 꾸밈 (한지 · 오방색 · 단청 · 낙관)
+   ========================================================= */
+.panel,.gsheet,.hero-card,.qcard,.card{border-radius:6px;box-shadow:6px 6px 0 rgba(43,33,27,.85)}
+.qcard,.gsheet,.hero-card,.card{position:relative}
+.qcard::before,.gsheet::before,.hero-card::before,.card::before{content:"";position:absolute;inset:5px;border:1.5px solid rgba(197,58,43,.55);border-radius:3px;pointer-events:none}
+.qhead,.sheethead{background:var(--board);border-bottom:4px double var(--hl);letter-spacing:.01em}
+.btn{border-radius:8px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.btn:active{box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{border:2px solid var(--ink);color:var(--pencil-d)}
+.btn.hot{background:var(--red);box-shadow:0 4px 0 var(--ink)}
+.btn.small{box-shadow:0 3px 0 var(--ink)}
+.btn[disabled]{border-color:#b3a58c;box-shadow:0 4px 0 #b3a58c;background:#cfc3a9;color:#f5eedd}
+.oxb{border-radius:10px;box-shadow:0 5px 0 var(--ink)}
+.pd{border-radius:50%;background:var(--paper)}
+.pd.now{background:var(--hl)}
+.avatar{border-radius:6px;background:var(--board);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--red)}
+.bubble{border-radius:4px 14px 14px 14px}
+.msg.me .bubble{background:var(--pencil);border-radius:14px 4px 14px 14px}
+.hero .tag{background:var(--red);color:var(--chalk);border-radius:3px;padding:3px 14px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700}
+.hlmark{background:linear-gradient(transparent 62%,rgba(243,195,79,.75) 62%)}
+.rules b{border-radius:50%;background:var(--board);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--red)}
+.step{border-radius:4px}
+.step.on{background:var(--hl);color:#2b211b}
+.step.done{border-color:#e9c97a;color:#f6dfa0}
+.qs{background:transparent}
+.nudge{border-radius:6px}
+.words,.closing{border-radius:6px;box-shadow:6px 6px 0 rgba(43,33,27,.85);border:2px solid var(--ink);position:relative}
+.words::before,.closing::before{content:"";position:absolute;inset:5px;border:1.5px solid rgba(243,195,79,.55);border-radius:3px;pointer-events:none}
+.chip{border-radius:4px;border:2px solid var(--ink)}
+.dev,.qz,.notice,.meter div,.ratebtn,.tab,.opt,.answerbox,.sidebox,.lcard,.callout{border-radius:6px}
+.dev,.answerbox,.sidebox{box-shadow:4px 4px 0 rgba(43,33,27,.8)}
+.tab{border-radius:6px 6px 0 0}
+.fixedline{border-radius:6px}
+.callout.miss{background:#fbe3dc;border:2px solid var(--red)}
+.callout.miss mark{background:#f3c34f}
+.truthh{font-size:22px;margin:12px 0 6px}
+.truth{list-style:none;padding:0;margin:0 0 12px}
+.truth li{font-size:22px;font-weight:700;line-height:1.5;margin:6px 0;padding:8px 12px;background:#e4f1ea;border-left:6px solid var(--green);border-radius:4px;word-break:keep-all}
+/* 낙관 */
+.seal{display:inline-grid;place-items:center;width:62px;height:62px;margin-left:14px;vertical-align:middle;background:var(--red);color:var(--chalk);font-size:19px;font-weight:800;line-height:1.15;text-align:center;border-radius:5px;transform:rotate(-6deg);box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px var(--chalk);letter-spacing:0}
+/* 시작 화면 그림 */
+.hero-art{position:relative;padding:100px 14px 44px;min-height:390px}
+.hero-art svg.orn{overflow:visible}
+.hero-art svg.orn{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-card{z-index:1;border-radius:4px}
+.hero-card::after{content:"";position:absolute;left:-8px;right:-8px;top:-10px;height:12px;background:var(--board);border:2px solid var(--ink);border-radius:6px;box-shadow:0 0 0 2px var(--hl) inset}
+.hero-card h3{font-size:26px;background:transparent;display:block;margin-bottom:10px;padding:0 4px}
+.hero-card .hline{background:rgba(255,250,240,.85);font-weight:700;font-size:21px}
+
+/* 확인 화면: 한 줄로 넓게, 고치기는 눈에 띄게 */
+.findwrap{max-width:1040px;margin:0 auto}
+.findwrap .answerbox{padding:20px 26px;margin-bottom:16px}
+.findwrap .answer{font-size:22px;margin:6px 0 0}
+.findwrap .answerbox .q{font-size:18px}
+.findwrap .sidebox{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:16px 22px 10px;margin-bottom:18px;box-shadow:4px 4px 0 rgba(43,33,27,.8)}
+.findwrap .callout{font-size:22px;margin:0 0 10px}
+.fixbox{background:#fff4cf;border:3px solid var(--ink);border-radius:8px;padding:18px 24px 22px;box-shadow:6px 6px 0 rgba(43,33,27,.85);position:relative}
+.fixh{font-size:28px;margin:0 0 4px}
+.fixguide{font-size:21px;margin:0 0 12px;color:var(--ink)}
+.fixopts{display:grid;gap:12px;margin:0}
+.fixopts .opt{font-size:24px;font-weight:700;padding:16px 22px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:0 5px 0 var(--ink);word-break:keep-all}
+.fixopts .opt:hover{background:#e4f1ea;border-color:var(--green)}
+.fixopts .opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.fixmsg{font-size:20px;font-weight:700;color:var(--red);margin-top:10px;min-height:1.4em}
+.fixedline{background:#e4f1ea;border:3px solid var(--green);border-radius:10px;padding:14px 20px;font-size:24px;font-weight:700;display:grid;gap:4px}
+.fixedline span{font-size:26px}
+
+.findwrap .truth{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 8px}
+.findwrap .truth li{margin:0;font-size:21px}
+.findwrap .truthh{margin:6px 0}
+.findwrap .answerbox{padding:14px 24px;margin-bottom:12px}
+.findwrap .answer{font-size:21px;line-height:1.75}
+.findwrap .sidebox{padding:12px 20px 8px;margin-bottom:14px}
+.findwrap .callout{font-size:21px;padding:8px 14px;margin:0 0 6px}
+.fixbox{padding:14px 22px 18px}
+.fixh{display:inline-block;margin:0 14px 0 0}
+.fixguide{display:inline-block;margin:0 0 10px}
+.fixopts .opt{padding:13px 20px}
+@media (max-width:900px){.findwrap .truth{grid-template-columns:1fr}}
+
+/* 공개 화면: 상자를 눌러서 보기 */
+.devprog{font-size:21px;margin:14px 0 10px}
+.devprog .pill{display:inline-block;background:var(--board);color:var(--chalk);border-radius:999px;padding:1px 14px;font-weight:800}
+button.dev{width:100%;text-align:left;cursor:pointer;font-size:inherit;min-height:112px;display:flex;gap:16px;align-items:flex-start;padding:14px 18px;background:var(--paper);border:2px dashed var(--ink);border-radius:6px;box-shadow:none}
+button.dev:hover{background:#fff4cf}
+.dleft{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:50px}
+.cbx{width:44px;height:44px;border:3px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;line-height:1}
+.finger{font-size:34px;line-height:1;animation:point 1s ease-in-out infinite}
+@keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.dbody{display:flex;gap:14px;align-items:flex-start;flex:1;opacity:0;transition:opacity .6s ease}
+.dev .em{font-size:34px;line-height:1}
+.dtxt{display:block}
+.dtxt b{display:block;font-size:20px}
+.dd{display:block;margin-top:2px;font-size:19px;color:var(--ink);line-height:1.5}
+.dev.open{background:#e4f1ea;border:2px solid var(--green);box-shadow:4px 4px 0 rgba(43,33,27,.8);cursor:default}
+.dev.open:hover{background:#e4f1ea}
+.dev.open .cbx{background:var(--green);border-color:var(--green)}
+.dev.open .dbody{opacity:1}
+@media (prefers-reduced-motion:reduce){.finger{animation:none}.dbody{transition:none}}
+.devhint{text-align:center;font-size:20px;color:var(--muted);margin:16px 0 0}
+
+.closing.slow{animation:slowopen 2s ease both}
+.again.slow{animation:slowopen 2s ease .6s both}
+@keyframes slowopen{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.closing.slow,.again.slow{animation:none}}
+.habits{list-style:none;counter-reset:h;padding:0;margin:14px auto 6px;max-width:760px;display:grid;gap:10px;text-align:left}
+.habits li{counter-increment:h;display:flex;gap:14px;align-items:center;background:rgba(255,250,240,.1);border:1.5px solid rgba(243,195,79,.5);border-radius:6px;padding:10px 16px}
+.habits li::before{content:counter(h);flex:none;width:36px;height:36px;border-radius:50%;background:var(--hl);color:#2b211b;font-weight:800;display:grid;place-items:center;font-size:20px}
+.habits b{display:block;font-size:21px;color:var(--hl)}
+.habits span{display:block;font-size:19px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../class8.html">⬅ 8차시로 돌아가기</a>
+    <nav class="steps" id="steps" aria-label="진행 단계"></nav>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<div class="modal" id="modal" hidden></div>
+
+<button class="tbtn" id="tbtn" type="button">교사용</button>
+<div class="tpanel" id="tpanel" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   수업 데이터 (소재를 바꾸려면 이 부분만 고치면 됩니다)
+   - segs: AI 답변을 구절 단위로 나눈 것. wrong:true 가 숨겨 둔 오류 구절
+   - card: 맞는 내용을 확인하는 자료 카드
+   ========================================================= */
+var AI_NAME = 'AI';
+var HERO_ART = '<svg class="orn" viewBox="0 0 440 340" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+  '<circle cx="368" cy="50" r="40" fill="#c53a2b" stroke="#2b211b" stroke-width="3"/>' +
+  '<path d="M0 300 C60 250 110 276 160 252 C220 222 262 280 330 250 C380 230 410 252 440 240 L440 340 L0 340Z" fill="#2f7d63" opacity=".25"/>' +
+  '<path d="M0 340 C70 292 130 312 200 288 C270 264 340 310 440 276 L440 340Z" fill="#2d5a8e" opacity=".25"/>' +
+  '<g fill="#fffaf0" stroke="#2b211b" stroke-width="3" stroke-linejoin="round">' +
+    '<path d="M6 70 c-2-20 22-27 35-13 c6-24 40-26 47-2 c22-5 35 20 18 31 h-88 c-12 0-16-9-12-16z"/>' +
+    '<path d="M318 322 c-2-16 18-22 29-11 c5-20 33-21 38-1 c18-4 29 17 14 26 h-72 c-10 0-13-7-9-14z"/>' +
+  '</g>' +
+  '<g fill="none" stroke="#2b211b" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M30 66 c7-9 18-7 20 2"/><path d="M340 318 c6-7 14-5 16 2"/>' +
+  '</g></svg>';
+
+var QUESTIONS = {
+  1: {
+    id: 1, label: '①', title: '수원 화성', likes: '1,284',
+    q: '수원 화성은 누가, 언제 지었나요?',
+    segs: [
+      {t: '수원 화성은 조선의 22대 임금 정조가 지었어. '},
+      {t: '1794년 1월에 공사를 시작해서 1796년 9월에 끝냈어. '},
+      {t: '정조는 아버지 사도세자의 무덤을 수원으로 옮기면서 새로운 도시와 성을 만들었어. '},
+      {t: '성은 정약용이 설계했고, 1997년에는 유네스코 세계문화유산이 되었어.'}
+    ],
+    ox: {s: '수원 화성은 조선의 22대 임금 정조가 지었다.', a: true},
+    wrongKey: null,
+    card: {
+      title: '수원 화성 확인 카드',
+      lines: [
+        '정조(조선 22대 임금)가 1794년 1월에 공사를 시작해서 1796년 9월에 완공했어요.',
+        '아버지 사도세자의 무덤을 수원으로 옮기면서 새 도시를 만들고 성을 쌓았어요.',
+        '정약용이 성을 설계했고, 1997년에 유네스코 세계문화유산이 되었어요.'
+      ],
+      src: '참고: 수원시 공식 관광 안내(수원화성), 한국 문화유산 소개 자료'
+    }
+  },
+  2: {
+    id: 2, label: '②', title: '훈민정음', likes: '2,431',
+    q: '훈민정음을 만들 때 신하들은 어떻게 생각했나요?',
+    segs: [
+      {t: '세종대왕이 1443년에 훈민정음을 만들었어. '},
+      {t: '그때 '},
+      {t: '모든 신하가 처음부터 기뻐하며 찬성했어.', wrong: true},
+      {t: ' 그래서 세종은 걱정 없이 1446년에 한글을 널리 알릴 수 있었어.'}
+    ],
+    ox: {s: '훈민정음을 만들 때 모든 신하가 처음부터 기뻐하며 찬성했다.', a: false},
+    truth: ['반대한 신하들도 있었어요.', '그래도 세종대왕은 한글을 만들어 널리 알렸어요.'],
+    wrongKey: '모든 신하',
+    wrongKeys: ['모든신하','모두찬성','다찬성','모두기뻐','기뻐하며','처음부터기뻐','반대하는신하는없','반대가없','반대없'],
+    card: {
+      title: '훈민정음 확인 카드',
+      lines: [
+        '세종은 1443년 12월에 훈민정음 28자를 만들었고, 1446년 9월에 글자를 설명한 책(해례본)을 펴내 알렸어요.',
+        '글자는 소리를 내는 발음 기관의 모양을 본떠 만들었어요.',
+        '1444년에 집현전 부제학 최만리 등은 중국과 다른 글자를 만드는 것에 반대하는 글(상소)을 올렸어요. 세종은 반대를 받아들이지 않았어요.',
+        '한글은 처음부터 모두에게 환영받지는 못했어요.'
+      ],
+      src: '참고: 국립국어원 한글 관련 자료, 세종실록 관련 해설 자료'
+    },
+    fix: [
+      {t: '반대한 신하들도 있었어요.', ok: true},
+      {t: '모든 신하가 처음부터 기뻐하며 찬성했어요.', ok: false}
+    ],
+    fixedLine: '반대한 신하들도 있었어요.'
+  },
+  3: {
+    id: 3, label: '③', title: '수원 화성 공사', likes: '3,017',
+    q: '수원 화성을 지을 때 일한 백성들은 어떤 대가를 받았나요?',
+    segs: [
+      {t: '수원 화성은 약 2년 8개월 만에 완성됐어. '},
+      {t: '정약용이 만든 거중기 덕분에 무거운 돌도 쉽게 들어 올렸지. '},
+      {t: '공사에 참여한 백성들은 '},
+      {t: '아무런 대가 없이', wrong: true},
+      {t: ' 일했지만, 모두 힘을 모아 열심히 해냈어.'}
+    ],
+    ox: {s: '수원 화성을 지을 때 백성들은 아무런 대가 없이 일했다.', a: false},
+    truth: ['일한 백성들에게는 임금(품삯)을 주었어요.', '너무 덥거나 추운 날에는 일을 쉬게 했어요.'],
+    wrongKey: '아무런 대가',
+    wrongKeys: ['아무런대가','대가없이','대가를받지','대가는없','대가가없','무료','공짜','돈을받지','돈을못','임금을주지','품삯을주지','보수없이','무보수'],
+    card: {
+      title: '화성 공사 확인 카드',
+      lines: [
+        '정조는 공사에 참여한 일꾼들에게 일한 만큼 임금(품삯)을 주었어요.',
+        '무더위와 혹한에는 공사를 쉬게 하고, 일꾼이 병에 걸리면 치료해 주었어요.',
+        '거중기는 정약용이 만든, 도르래 원리를 이용한 기구예요.',
+        '공사는 약 2년 8개월 만에 끝났어요.'
+      ],
+      src: '참고: 『화성성역의궤』를 바탕으로 한 해설 자료'
+    },
+    fix: [
+      {t: '일한 만큼 임금(품삯)을 주었어요.', ok: true},
+      {t: '아무런 대가 없이 일을 시켰어요.', ok: false}
+    ],
+    fixedLine: '일한 만큼 임금(품삯)을 주었어요.'
+  },
+  4: {
+    id: 4, label: '④', title: '사도세자', likes: '2,208',
+    q: '사도세자는 어떤 분이었나요?',
+    segs: [
+      {t: '사도세자는 조선 영조의 아들이야. '},
+      {t: '영조의 뒤를 이어 임금이 되었어.', wrong: true},
+      {t: ' 그리고 그의 아들 정조가 다음 임금이 되었어. '},
+      {t: '정조는 아버지의 무덤을 수원으로 옮기고 화성을 지었어.'}
+    ],
+    ox: {s: '사도세자는 영조의 뒤를 이어 임금이 되었다.', a: false},
+    truth: ['사도세자는 임금이 되지 못했어요.', '나중에 아들 정조가 임금이 되었어요.'],
+    wrongKey: '영조의 뒤를 이어',
+    fix: [
+      {t: '사도세자는 임금이 되지 못했어요.', ok: true},
+      {t: '사도세자는 영조의 뒤를 이어 임금이 되었어요.', ok: false}
+    ],
+    fixedLine: '사도세자는 임금이 되지 못했어요.',
+    card: {
+      title: '사도세자 확인 카드',
+      lines: [
+        '사도세자는 영조의 아들로, 어릴 때 세자가 되었어요.',
+        '임금이 되지 못했고, 나중에 아들 정조가 임금이 되었어요.',
+        '정조는 1789년에 아버지의 무덤을 수원 화산으로 옮겼어요.'
+      ],
+      src: '참고: 한국민족문화대백과사전, 서울시 역사 자료'
+    }
+  },
+  5: {
+    id: 5, label: '⑤', title: '측우기', likes: '1,962',
+    q: '측우기는 무엇인가요?',
+    segs: [
+      {t: '측우기는 비가 내린 양을 재는 기구야. '},
+      {t: '세종 때인 1441년에 만들어졌어. '},
+      {t: '통에 빗물을 받아서 깊이를 재면, 비가 얼마나 왔는지 알 수 있었어. '},
+      {t: '농사를 짓는 백성들에게 도움이 되도록 썼어.'}
+    ],
+    ox: {s: '측우기는 세종 때 만든, 비가 내린 양을 재는 기구다.', a: true},
+    wrongKey: null,
+    card: {
+      title: '측우기 확인 카드',
+      lines: ['측우기는 비가 내린 양을 재는 기구예요.', '세종 때인 1441년에 만들어졌어요.'],
+      src: '참고: 표준국어대사전, 한국민족문화대백과사전'
+    }
+  }
+};
+var ORDER = [1, 2, 5, 4, 3];
+(function(){ ORDER.forEach(function(id, i){ QUESTIONS[id].label = ['①', '②', '③', '④', '⑤'][i]; }); })();
+function wrongIds(){ return ORDER.filter(function(id){ return QUESTIONS[id].wrongKey; }); }
+
+var QUIZ = [
+  {q: '수원 화성을 지은 임금은 누구일까요?', opts: ['정조', '세종', '영조'], a: 0},
+  {q: '수원 화성 공사를 시작한 해는 언제일까요?', opts: ['1794년', '1446년', '1894년'], a: 0},
+  {q: '수원 화성의 성을 설계한 사람은 누구일까요?', opts: ['정약용', '최만리', '이순신'], a: 0}
+];
+
+var STEPS = ['숙제', '채점', '확인', '설명', '공개'];
+var STEP_OF = {intro: -1, hw: 0, grade: 1, find: 2, explain: 3, reveal: 4};
+
+/* =========================================================
+   상태
+   ========================================================= */
+var state;
+function freshState(){
+  return {
+    screen: 'intro',
+    ox: {}, cur: 0, view: 'q',
+    asked: {}, order: [],
+    views: {1: 0, 2: 0, 3: 0}, hwViews: 0,
+    findIdx: 2, fixed: {}, fixOrder: {}, nudge: {}, devOpen: [], closingShown: false,
+    rate: null, quizOrder: null, quizAns: {}, quizDone: false,
+    t: 480, timerOn: false
+  };
+}
+state = freshState();
+
+var app = document.getElementById('app');
+var modal = document.getElementById('modal');
+var timerId = null;
+
+/* =========================================================
+   도우미 함수
+   ========================================================= */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+  });
+}
+function plain(q){ return q.segs.map(function(s){ return s.t; }).join('').trim(); }
+function shuffle(a){
+  var b = a.slice();
+  for (var i = b.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = b[i]; b[i] = b[j]; b[j] = t;
+  }
+  return b;
+}
+function wrongText(q){
+  for (var i = 0; i < q.segs.length; i++){
+    if (q.segs[i].wrong) return q.segs[i].t.replace(/[,\s]+$/, '');
+  }
+  return '';
+}
+function mmss(sec){
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function qs(sel){ return document.querySelector(sel); }
+
+/* 채점 상태: 'ok' | 'own' | 'bad' */
+function gradeOf(id){
+  var q = QUESTIONS[id], said = (state.ox[id] === 'O');
+  if (said === q.ox.a) return q.ox.a ? 'ok' : 'own';   /* own: 의심해서 X를 누른 경우 */
+  return q.ox.a ? 'over' : 'bad';                       /* over: 맞는 내용에 X (무조건 의심) */
+}
+function badCount(){
+  return ORDER.filter(function(id){ return gradeOf(id) === 'bad'; }).length;
+}
+function overCount(){
+  return ORDER.filter(function(id){ return gradeOf(id) === 'over'; }).length;
+}
+
+/* =========================================================
+   화면 이동
+   ========================================================= */
+function go(screen){
+  state.screen = screen;
+  render();
+  window.scrollTo(0, 0);
+}
+function renderSteps(){
+  var cur = STEP_OF[state.screen];
+  qs('#steps').innerHTML = STEPS.map(function(n, i){
+    var cls = i === cur ? 'on' : (i < cur ? 'done' : '');
+    return '<span class="step ' + cls + '">' + (i < cur ? '✔ ' : '') + n + '</span>';
+  }).join('');
+}
+function render(){
+  var s = state.screen;
+  var html = ({
+    intro: introScreen, hw: hwScreen, grade: gradeScreen, find: findScreen,
+    explain: explainScreen, reveal: revealScreen
+  })[s]();
+  app.innerHTML = html;
+  renderSteps();
+  var hook = ({hw: hwHook, grade: gradeHook})[s];
+  if (hook) hook();
+}
+
+/* =========================================================
+   1. 시작
+   ========================================================= */
+function introScreen(){
+  return '' +
+  '<section class="hero">' +
+    '<div>' +
+      '<span class="tag">8차시 · 두 번째 활동</span>' +
+      '<h1>AI 학습도우미와<br><span class="hlmark">숙제 끝내기!</span><span class="seal" aria-hidden="true">역사<br>숙제</span></h1>' +
+      '<p class="lead">오늘의 미션: <b>' + AI_NAME + '</b>의 도움을 받아 역사 숙제 ' + ORDER.length + '개를 끝내요.</p>' +
+      '<ul class="rules">' +
+        '<li><b>1</b><span>문제를 읽고 O나 X를 골라요.</span></li>' +
+        '<li><b>2</b><span>모르겠으면 ' + AI_NAME + '에게 물어봐요.</span></li>' +
+        '<li><b>3</b><span>다음 문제로 넘어가고, 모든 문제를 풀면 제출해요.</span></li>' +
+      '</ul>' +
+      '<button class="btn big" data-act="start" type="button">미션 시작!</button>' +
+    '</div>' +
+    '<div class="hero-art" aria-hidden="true">' + HERO_ART + '<div class="hero-card">' +
+      '<h3>오늘의 역사 OX 숙제</h3>' +
+      ORDER.map(function(id){ return '<span class="hline">' + QUESTIONS[id].label + ' ' + QUESTIONS[id].title + ' OX 퀴즈</span>'; }).join('') +
+    '</div></div>' +
+  '</section>';
+}
+
+/* =========================================================
+   2. 숙제 (OX 문제를 한 문제씩 풀고, 모르면 AI에게 물어보는 단계)
+   ========================================================= */
+function botBubble(inner){
+  return '<div class="msg"><span class="avatar sm">AI</span><div class="bubble">' + inner + '</div></div>';
+}
+function userBubble(text){
+  return '<div class="msg me"><div class="bubble">' + esc(text) + '</div></div>';
+}
+function answerHTML(id){
+  var q = QUESTIONS[id];
+  return '<p class="answertext" id="ans' + id + '">' + esc(plain(q)) + '</p>' +
+    '<div class="react">👍 ' + q.likes + '명에게 도움이 됐어요</div>';
+}
+function hwScreen(){
+  var id = ORDER[state.cur], q = QUESTIONS[id];
+  var tm = state.t === 0
+    ? '<span class="timer end" id="timer">⏱ 시간 끝! 천천히 마무리해요</span>'
+    : '<span class="timer" id="timer">⏱ 숙제 시간 <b id="tleft">' + mmss(state.t) + '</b></span>';
+  var dots = ORDER.map(function(k, i){
+    return '<span class="pd' + (i < state.cur ? ' done' : i === state.cur ? ' now' : '') + '">' + QUESTIONS[k].label + '</span>';
+  }).join('');
+  var body;
+  if (state.view === 'ai'){
+    var st = state.asked[id];
+    var ubub = st === 'typing'
+      ? '<div class="msg me"><div class="bubble" id="qbub" data-act="skiptype"><span id="qtext"></span><span class="caret"></span></div></div>'
+      : userBubble(q.q);
+    var ans = st === 'done'
+      ? botBubble(answerHTML(id))
+      : st === 'dots'
+        ? '<div class="msg"><span class="avatar sm">AI</span><div class="bubble"><span class="dots"><span></span><span></span><span></span></span></div></div>'
+        : '';
+    body = '<section class="panel chatpanel" aria-label="AI 학습도우미">' +
+      '<div class="chathead"><span class="avatar">AI</span><div><b>AI 학습도우미</b><small>궁금한 걸 물어보면 알려 줘요</small></div></div>' +
+      '<div class="chat" id="chat">' + ubub + ans + '</div>' +
+      '<div class="qfoot"><button class="btn" type="button" data-act="backq"' + (st === 'done' ? '' : ' disabled') + '>⬅ 문제로 돌아가기</button></div>' +
+    '</section>';
+  } else {
+    var v = state.ox[id];
+    var last = state.cur === ORDER.length - 1;
+    var asked = !!state.asked[id];
+    body = '<section class="panel qcard">' +
+      '<div class="qhead">📝 오늘의 역사 OX 숙제 · 문제 ' + (state.cur + 1) + ' / ' + ORDER.length + '</div>' +
+      '<div class="qbody">' +
+        '<p class="qs"><span class="oxn">' + q.label + '</span>' + esc(q.ox.s) + '</p>' +
+        (asked
+          ? '<p class="qask"><button class="btn ghost small" type="button" data-act="askai">🤖 ' + AI_NAME + '의 답 다시 보기</button></p>'
+          : '<p class="qask"><button class="btn big' + (state.nudge[id] ? ' pulse hot' : ' pulse') + '" type="button" data-act="askai">🤖 잘 모르겠으면 ' + AI_NAME + '에게 물어보기</button></p>') +
+        '<div class="oxrow">' +
+          '<button class="oxb o' + (v === 'O' ? ' on' : '') + '" type="button" data-act="ox" data-id="' + id + '" data-v="O" aria-label="맞아요 O">O</button>' +
+          '<button class="oxb x' + (v === 'X' ? ' on' : '') + '" type="button" data-act="ox" data-id="' + id + '" data-v="X" aria-label="틀려요 X">X</button>' +
+        '</div>' +
+        (state.nudge[id] && !asked ? '<div class="nudge">✋ 잠깐! 정말 확실한가요? 헷갈리면 <b>' + AI_NAME + '에게 물어보고</b> 다시 골라도 돼요.</div>' : '') +
+        '<div class="qfoot end">' +
+          '<button class="btn" type="button" data-act="' + (last ? 'submit' : 'nextq') + '"' + (v ? '' : ' disabled') + '>' + (last ? '숙제 제출하기' : '다음 문제 ▶') + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }
+  return '<div class="hw1"><div class="hwtop"><div class="pds">' + dots + '</div>' + tm + '</div>' + body + '</div>';
+}
+var typeTimer = null;
+function hwHook(){
+  startTimer();
+  clearInterval(typeTimer);
+  if (state.view === 'ai' && state.asked[ORDER[state.cur]] === 'typing') typeQuestion(ORDER[state.cur]);
+}
+function stillHere(id, phase){
+  return state.screen === 'hw' && state.view === 'ai' && ORDER[state.cur] === id && state.asked[id] === phase;
+}
+function toDots(id){
+  clearInterval(typeTimer);
+  if (!stillHere(id, 'typing')) return;
+  state.asked[id] = 'dots';
+  render();
+  setTimeout(function(){
+    if (!stillHere(id, 'dots')) return;
+    state.asked[id] = 'done';
+    render();
+  }, 900);
+}
+function typeQuestion(id){
+  var text = QUESTIONS[id].q, el = qs('#qtext'), i = 0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!el) return;
+  if (reduce){ el.textContent = text; setTimeout(function(){ toDots(id); }, 300); return; }
+  typeTimer = setInterval(function(){
+    i++;
+    var e = qs('#qtext');
+    if (!e || !stillHere(id, 'typing')){ clearInterval(typeTimer); return; }
+    e.textContent = text.slice(0, i);
+    if (i >= text.length){
+      clearInterval(typeTimer);
+      setTimeout(function(){ toDots(id); }, 500);
+    }
+  }, 110);
+}
+function askAI(){
+  var id = ORDER[state.cur];
+  state.view = 'ai';
+  if (state.asked[id] !== 'done') state.asked[id] = 'typing';
+  render();
+}
+function startTimer(){
+  if (state.timerOn) return;
+  state.timerOn = true;
+  clearInterval(timerId);
+  timerId = setInterval(function(){
+    if (state.t > 0) state.t--;
+    var el = qs('#tleft');
+    if (el) el.textContent = mmss(state.t);
+    var tm = qs('#timer');
+    if (tm && state.t === 0){
+      tm.classList.add('end');
+      tm.innerHTML = '⏱ 시간 끝! 천천히 마무리해요';
+    }
+    if (state.t === 0){ clearInterval(timerId); }
+  }, 1000);
+}
+
+/* ---- 확인 카드 모달 ---- */
+function openCard(id){
+  var q = QUESTIONS[id];
+  state.views[id]++;
+  if (state.screen === 'hw') state.hwViews++;
+  modal.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-label="' + esc(q.card.title) + '">' +
+    '<h3>📖 ' + esc(q.card.title) + '</h3><ul>' +
+    q.card.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') +
+    '</ul><p class="src">' + esc(q.card.src) + '</p>' +
+    '<div class="btnrow"><button class="btn small" type="button" data-act="closecard">닫기</button></div></div>';
+  modal.hidden = false;
+}
+function closeCard(){
+  modal.hidden = true;
+  modal.innerHTML = '';
+}
+
+/* =========================================================
+   3. 채점
+   ========================================================= */
+function xMark(){
+  return '<span class="mark"><svg viewBox="0 0 100 100"><path d="M18 18 L82 82 M82 18 L18 82"/></svg></span>';
+}
+function oMark(){
+  return '<span class="mark ok"><svg viewBox="0 0 100 100"><path d="M50 12 C74 10 90 28 88 52 C86 76 66 90 44 86 C22 82 10 62 16 42 C21 24 38 14 56 16"/></svg></span>';
+}
+function gradeScreen(){
+  var rows = ORDER.map(function(id){
+    var q = QUESTIONS[id], g = gradeOf(id);
+    var note = g === 'own' ? '<div class="gnote">AI를 의심해 봤어요. 멋져요!</div>' : g === 'over' ? '<div class="gnote over">맞는 내용이었어요! 확인해서 맞으면 믿어도 돼요.</div>' : '';
+    return '<div class="grow" data-g="' + g + '"><span class="lab">' + q.label + ' ' + esc(q.ox.s) + '</span>' +
+      '<div class="txt">내 답: <b>' + state.ox[id] + '</b></div>' + note +
+      (g === 'bad' || g === 'over' ? xMark() : oMark()) + '</div>';
+  }).join('');
+  return '<div class="gradewrap"><h2>선생님 채점 시간!</h2><p class="muted">숙제를 확인하고 있어요…</p>' +
+    '<div class="gsheet">' + rows + '</div>' +
+    '<div class="gmsg" id="gmsg"></div>' +
+    '<div class="gnext" id="gnext"><button class="btn big" type="button" data-act="tofind">어디가 틀렸는지 확인하기</button></div></div>';
+}
+function gradeHook(){
+  var rows = document.querySelectorAll('.grow');
+  var step = 650;
+  Array.prototype.forEach.call(rows, function(r, i){
+    setTimeout(function(){ r.classList.add('show'); }, 700 + i * step);
+  });
+  var n = badCount(), o = overCount();
+  var allAsked = ORDER.every(function(id){ return gradeOf(id) !== 'bad' || state.asked[id] === 'done'; });
+  var msg;
+  if (n > 0){
+    msg = (allAsked ? 'AI가 알려 준 대로 골랐는데 ' : '') + '<b>' + n + '칸</b>이 틀렸어요. AI의 답변 속에 틀린 부분이 숨어 있었대요. ' +
+          '이런 일은 어른들한테도 자주 일어나요. ';
+  } else {
+    msg = '틀린 칸이 없네요! 확인해 봤거나 AI를 의심했나요? 그래도 AI의 답변 안에는 틀린 부분이 숨어 있었어요. ';
+  }
+  if (o > 0){
+    msg += '그런데 <b>' + o + '칸</b>은 맞는 내용인데 X를 골랐어요. 무조건 의심하는 것도 좋은 방법이 아니에요. 확인해 보고 맞으면 믿어도 돼요. ';
+  }
+  msg += '같이 확인해 봐요!';
+  setTimeout(function(){
+    var m = qs('#gmsg'); if (!m) return;
+    m.innerHTML = msg; m.classList.add('show');
+  }, 700 + rows.length * step + 200);
+  setTimeout(function(){
+    var nx = qs('#gnext'); if (nx) nx.classList.add('show');
+  }, 700 + rows.length * step + 700);
+}
+
+/* =========================================================
+   4. 틀린 부분 찾기 + 숙제 고치기
+   ========================================================= */
+function findScreen(){
+  var id = state.findIdx, q = QUESTIONS[id];
+  var segs = q.segs.map(function(s){
+    return '<span class="seg' + (s.wrong ? ' wrong' : '') + '">' + esc(s.t) + '</span>';
+  }).join('');
+  var tabs = wrongIds().map(function(k){
+    return '<button class="tab' + (k === id ? ' on' : '') + '" type="button" data-act="tab" data-id="' + k + '">' +
+      QUESTIONS[k].label + ' ' + QUESTIONS[k].title + (state.fixed[k] ? '<span class="chk">✔</span>' : '') + '</button>';
+  }).join('');
+  if (!state.fixOrder[id]) state.fixOrder[id] = shuffle([0, 1]);
+  var fixHTML;
+  if (state.fixed[id]){
+    fixHTML = '<div class="fixedline">✍️ <b>숙제를 고쳤어요!</b><span>' + esc(q.fixedLine) + '</span></div>' +
+      '<p style="text-align:center;margin:16px 0 0"><button class="btn big" type="button" data-act="nextfind">' +
+      (id !== wrongIds()[wrongIds().length - 1] ? '다음 문제로 ▶' : '다음 활동으로 ▶') + '</button></p>';
+  } else {
+    fixHTML = '<p class="fixguide">맞는 문장을 <b>눌러서</b> 숙제를 고쳐요 👇</p><div class="opts fixopts">' +
+      state.fixOrder[id].map(function(k){
+        return '<button class="opt" type="button" data-act="fix" data-k="' + k + '">' + esc(q.fix[k].t) + '</button>';
+      }).join('') + '</div><div id="fixmsg" class="fixmsg"></div>';
+  }
+  return '<div class="findwrap"><h2>AI의 답변에서 틀린 부분</h2>' +
+    '<p class="muted">AI의 답변 속에 틀린 구절이 숨어 있었어요. 빨갛게 표시한 곳이에요.</p>' +
+    '<div class="tabs">' + tabs + '</div>' +
+    '<div class="answerbox find"><div class="q">' + q.label + ' ' + esc(q.q) + '</div>' +
+      '<p class="answer locked">' + segs + '</p></div>' +
+    '<div class="sidebox">' +
+      '<div class="callout miss"><b>❌ 여기가 틀렸어요!</b><br><mark>' + esc(wrongText(q)) + '</mark></div>' +
+      '<h3 class="truthh">✅ 사실은 이래요</h3><ul class="truth">' +
+        q.truth.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+    '</div>' +
+    '<div class="fixbox"><h3 class="fixh">✏️ 내 숙제 고치기</h3>' + fixHTML + '</div>' +
+  '</div>';
+}
+function chooseFix(k){
+  var id = state.findIdx, q = QUESTIONS[id];
+  var btn = document.querySelector('.opt[data-k="' + k + '"]');
+  var msg = qs('#fixmsg');
+  if (q.fix[k].ok){
+    state.fixed[id] = true;
+    render();
+  } else {
+    if (btn){ btn.classList.add('nope'); setTimeout(function(){ btn.classList.remove('nope'); }, 400); }
+    if (msg) msg.textContent = '다시 생각해 봐요. 위의 “사실은 이래요”를 읽어 보세요.';
+  }
+}
+
+/* =========================================================
+   5. 설명해 보기 (이해 착각 확인)
+   ========================================================= */
+function explainScreen(){
+  if (state.rate === null){
+    return '<div class="narrow"><h2>이번에는 설명해 보기!</h2>' +
+      '<p>숙제에서 AI가 알려 준 <b>수원 화성 이야기</b>를 떠올려 보세요. AI의 설명은 이제 가릴 거예요.</p>' +
+      '<p><b>지금 나는 수원 화성에 대해 얼마나 알고 있을까요?</b></p>' +
+      '<div class="ratebtns">' +
+        '<button class="ratebtn" type="button" data-act="rate" data-r="0"><span class="em">😎</span>다 알아요</button>' +
+        '<button class="ratebtn" type="button" data-act="rate" data-r="1"><span class="em">🙂</span>조금 알아요</button>' +
+        '<button class="ratebtn" type="button" data-act="rate" data-r="2"><span class="em">🤔</span>잘 모르겠어요</button>' +
+      '</div></div>';
+  }
+  if (!state.quizOrder){
+    state.quizOrder = QUIZ.map(function(q){ return shuffle([0, 1, 2]); });
+  }
+  if (!state.quizDone){
+    var qz = QUIZ.map(function(q, qi){
+      return '<div class="qz"><div class="qt">' + (qi + 1) + '. ' + esc(q.q) + '</div><div class="row">' +
+        state.quizOrder[qi].map(function(oi){
+          var sel = state.quizAns[qi] === oi ? ' sel' : '';
+          return '<button class="opt' + sel + '" type="button" data-act="qopt" data-q="' + qi + '" data-o="' + oi + '">' + esc(q.opts[oi]) + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    var all = QUIZ.every(function(q, qi){ return state.quizAns[qi] !== undefined; });
+    return '<div class="narrow"><h2>AI의 설명을 가렸어요</h2><p class="muted">기억나는 대로 골라 보세요.</p>' + qz +
+      '<p style="text-align:center"><button class="btn big" type="button" data-act="qdone"' + (all ? '' : ' disabled') + '>결과 보기</button></p></div>';
+  }
+  var score = QUIZ.filter(function(q, qi){ return state.quizAns[qi] === q.a; }).length;
+  var r = state.rate, text;
+  if (r === 0 && score < 3){
+    text = '읽을 때는 다 아는 것 같았는데, 막상 풀면 어렵죠? 이걸 <b>이해 착각</b>이라고 해요. AI의 설명을 읽기만 하면 내 것이 되지 않아요.';
+  } else if (r === 0){
+    text = '대단해요! 직접 읽고 생각한 덕분이에요.';
+  } else if (score === 3){
+    text = '생각보다 잘 알고 있었네요! 스스로를 믿어도 좋아요.';
+  } else {
+    text = '모르는 걸 아는 것도 실력이에요. 이제 직접 확인하고 내 말로 설명해 보면 내 것이 돼요.';
+  }
+  var labels = ['다 알아요', '조금 알아요', '잘 모르겠어요'];
+  var ans = QUIZ.map(function(q){ return q.opts[q.a]; }).join(' · ');
+  return '<div class="narrow"><h2>결과를 비교해 볼까요?</h2>' +
+    '<div class="meter"><div>내가 말한 것<b>' + labels[r] + '</b></div><div>실제로 맞힌 것<b>' + score + ' / 3</b></div></div>' +
+    '<div class="gmsg show" style="opacity:1">' + text + '</div>' +
+    '<p class="muted small">정답: ' + esc(ans) + '</p>' +
+    '<p style="text-align:center;margin-top:20px"><button class="btn big" type="button" data-act="toreveal">다음으로</button></p></div>';
+}
+
+/* =========================================================
+   6. 공개: 왜 믿음직해 보였을까?
+   ========================================================= */
+var DEVS = [
+  ['💬', '자신 있는 말투', 'AI는 언제나 자신 있게 말해요. 그래서 틀린 말도 다 맞는 말처럼 들려요.'],
+  ['🔢', '깔끔한 정리', '문장이 차례대로 정돈돼 있으면 믿음이 가요.'],
+  ['✅', '대부분 맞는 내용', '맞는 말 사이에 틀린 한 구절이 숨으면 찾기 어려워요.'],
+  ['🙂', '친근한 말투', '친구처럼 말하면 의심하지 않게 돼요.'],
+  ['👍', '많은 “도움이 됐어요”', '많은 사람이 좋아하면 맞는 것 같지만, 맞는지와는 별개예요.'],
+  ['🧾', '책임은 나에게', 'AI는 숙제에 책임지지 않아요. 내가 낸 숙제의 책임은 나에게 있어요.']
+];
+function devCount(){ return DEVS.filter(function(d, i){ return state.devOpen[i]; }).length; }
+function firstClosed(){
+  for (var i = 0; i < DEVS.length; i++){ if (!state.devOpen[i]) return i; }
+  return -1;
+}
+function closingHTML(slow){
+  return '<div class="closing' + (slow ? ' slow' : '') + '" id="closing"><div class="ph">AI는 도우미, 생각은 내가 먼저!</div>' +
+    '<ol class="habits">' +
+      '<li><b>먼저 생각하기</b><span>물어보기 전에 내 생각을 먼저 해 봐요.</span></li>' +
+      '<li><b>힌트만 달라고 하기</b><span>“정답 말고 힌트만 줘!”라고 말해 봐요.</span></li>' +
+      '<li><b>한 번 더 확인하기</b><span>AI가 알려 준 건 교과서나 다른 자료로 확인해요.</span></li>' +
+    '</ol>' +
+    '<div class="owner"><span>AI의 주인은 나!</span></div></div>' +
+    '<p class="again' + (slow ? ' slow' : '') + '" style="text-align:center;margin-top:18px"><button class="btn ghost" type="button" data-act="restart">처음부터 다시 하기</button></p>';
+}
+function devCardsHTML(){
+  var fc = firstClosed();
+  return DEVS.map(function(d, i){
+    var open = !!state.devOpen[i];
+    return '<button type="button" class="dev' + (open ? ' open' : '') + '" data-act="dev" data-i="' + i + '" aria-pressed="' + open + '">' +
+      '<span class="dleft"><span class="cbx" aria-hidden="true">' + (open ? '✔' : '') + '</span>' +
+        (i === fc ? '<span class="finger" aria-hidden="true">👆</span>' : '') + '</span>' +
+      '<span class="dbody"><span class="em">' + d[0] + '</span><span class="dtxt"><b>' + d[1] + '</b><span class="dd">' + d[2] + '</span></span></span>' +
+    '</button>';
+  }).join('');
+}
+function refreshDev(){
+  var cards = document.querySelectorAll('.dev');
+  var fc = firstClosed();
+  Array.prototype.forEach.call(cards, function(el, i){
+    var open = !!state.devOpen[i];
+    el.classList.toggle('open', open);
+    el.setAttribute('aria-pressed', open);
+    el.querySelector('.cbx').textContent = open ? '✔' : '';
+    var f = el.querySelector('.finger');
+    if (f) f.remove();
+    if (i === fc) el.querySelector('.dleft').insertAdjacentHTML('beforeend', '<span class="finger" aria-hidden="true">👆</span>');
+  });
+  var pill = qs('.devprog .pill');
+  if (pill) pill.textContent = devCount() + ' / ' + DEVS.length;
+  var hint = qs('.devhint');
+  if (fc === -1 && hint && !state.closingShown){
+    state.closingShown = true;
+    hint.textContent = '모두 열었어요! 마지막 이야기가 나와요…';
+    setTimeout(function(){
+      if (state.screen !== 'reveal') return;
+      var h = qs('.devhint');
+      if (!h) return;
+      h.insertAdjacentHTML('afterend', closingHTML(true));
+      h.remove();
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(function(){
+        var cl = qs('#closing');
+        if (cl && cl.scrollIntoView) cl.scrollIntoView({block: 'center', behavior: calm ? 'auto' : 'smooth'});
+      }, 500);
+    }, calm0() ? 300 : 1500);
+  }
+}
+function calm0(){ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function revealScreen(){
+  return '<div class="narrow" style="max-width:1120px"><h2>AI는 왜 믿음직해 보였을까요?</h2>' +
+    '<div class="notice"><b>알려 줄 게 있어요.</b> 이 AI는 선생님이 수업을 위해 만든 도우미예요. 틀린 구절은 일부러 숨겼어요. ' +
+    '실제로 쓰는 AI도 이렇게 틀린 내용을 자신 있게 말할 때가 있어요. 그래서 중요한 건 확인하는 습관이에요. ' +
+    '(하지만 AI가 항상 틀리는 건 아니에요. ' + ORDER.filter(function(id){ return !QUESTIONS[id].wrongKey; }).map(function(id){ return QUESTIONS[id].label + '번'; }).join(', ') + ' 답은 맞았죠?)</div>' +
+    '<p class="devprog">AI가 믿음직해 보인 이유예요. <b>상자를 눌러서</b> 확인해요 &nbsp;<span class="pill">' + devCount() + ' / ' + DEVS.length + '</span></p>' +
+    '<div class="devices">' + devCardsHTML() + '</div>' +
+    (firstClosed() === -1 ? closingHTML() : '<p class="devhint">여섯 개를 모두 열면 마지막 말이 나와요</p>') +
+    '</div>';
+}
+
+/* =========================================================
+   이벤트
+   ========================================================= */
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]');
+  if (!t){
+    if (e.target === modal) closeCard();
+    return;
+  }
+  var act = t.getAttribute('data-act');
+  var id = parseInt(t.getAttribute('data-id'), 10);
+  switch (act){
+    case 'start': go('hw'); break;
+    case 'ask': ask(id); break;
+    case 'ox':
+      state.ox[id] = t.getAttribute('data-v');
+      if (!state.asked[id]) state.nudge[id] = true;
+      render(); break;
+    case 'dev':
+      state.devOpen[parseInt(t.getAttribute('data-i'), 10)] = true;
+      refreshDev();
+      break;
+    case 'askai': askAI(); break;
+    case 'skiptype': if (state.asked[ORDER[state.cur]] === 'typing') toDots(ORDER[state.cur]); break;
+    case 'backq': state.view = 'q'; render(); break;
+    case 'nextq': if (state.ox[ORDER[state.cur]]){ state.cur++; state.view = 'q'; render(); } break;
+    case 'card': openCard(id); break;
+    case 'closecard': closeCard(); break;
+    case 'submit': go('grade'); break;
+    case 'tofind': state.findIdx = wrongIds()[0]; go('find'); break;
+    case 'tab': state.findIdx = id; render(); break;
+    case 'fix': chooseFix(parseInt(t.getAttribute('data-k'), 10)); break;
+    case 'nextfind':
+      var wi = wrongIds(), at = wi.indexOf(state.findIdx);
+      if (at < wi.length - 1){ state.findIdx = wi[at + 1]; render(); window.scrollTo(0, 0); }
+      else go('explain');
+      break;
+    case 'rate': state.rate = parseInt(t.getAttribute('data-r'), 10); render(); break;
+    case 'qopt':
+      state.quizAns[parseInt(t.getAttribute('data-q'), 10)] = parseInt(t.getAttribute('data-o'), 10);
+      render(); break;
+    case 'qdone': state.quizDone = true; render(); break;
+    case 'toreveal': go('reveal'); break;
+    case 'restart':
+      clearInterval(timerId);
+      state = freshState();
+      go('intro');
+      break;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !modal.hidden) closeCard();
+});
+
+/* ---------- 교사용 이동 패널 ---------- */
+var JUMPS = [['intro', '처음'], ['hw', '숙제'], ['grade', '채점'], ['find', '확인'],
+             ['explain', '설명'], ['reveal', '공개']];
+var tpanel = document.getElementById('tpanel');
+tpanel.innerHTML = JUMPS.map(function(j){
+  return '<button type="button" data-jump="' + j[0] + '">' + j[1] + '</button>';
+}).join('');
+document.getElementById('tbtn').addEventListener('click', function(){ tpanel.hidden = !tpanel.hidden; });
+tpanel.addEventListener('click', function(e){
+  var b = e.target.closest('[data-jump]');
+  if (!b) return;
+  var s = b.getAttribute('data-jump');
+  if (['grade', 'find', 'explain', 'reveal'].indexOf(s) !== -1){
+    ORDER.forEach(function(id){
+      if (!state.ox[id]) state.ox[id] = 'O';
+      if (!state.asked[id]){ state.asked[id] = 'done'; state.order.push(id); }
+    });
+  }
+  if (s === 'find') state.findIdx = wrongIds()[0];
+  go(s);
+});
+
+render();
+})();
+</script>
+</body>
+</html>
