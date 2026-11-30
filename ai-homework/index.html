@@ -231,6 +231,20 @@ mark{background:var(--hl);padding:0 3px;border-radius:3px}
 .words h3{color:var(--hl);margin-bottom:6px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .chip{background:var(--hl);color:#2a2400;border-radius:999px;padding:2px 16px;font-weight:800}
+.notice.big{padding:26px 34px;margin:10px 0 22px;border-width:3px;background:#fffdf5;box-shadow:6px 6px 0 rgba(27,51,80,.25)}
+.notice.big .nh{margin:0 0 14px;font-size:clamp(28px,3.6vw,38px)}
+.notice.big p{font-size:clamp(22px,2.6vw,28px);line-height:1.65;margin:0 0 12px;font-weight:600}
+.notice.big p b{color:var(--red,#c53a2b)}
+.notice.big .nsmall{font-size:clamp(17px,1.9vw,20px);color:var(--muted);font-weight:500;margin:6px 0 0}
+.bigq{background:var(--board);color:#fff;border-radius:14px;padding:22px 26px;text-align:center;font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.4;border:3px solid var(--ink)}
+.qinfoot{display:block !important}
+.qform{width:100%}
+.qrow{display:flex;gap:10px}
+.qrow input{flex:1;min-width:0;font:inherit;font-size:22px;padding:12px 16px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.qrow input:focus{outline:3px solid var(--gold,#f3c34f)}
+.qrow2{display:flex;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.qerr{min-height:24px;color:#b3261e;font-weight:700;margin-top:6px}
+.eg{color:var(--muted)}
 .notice{background:var(--paper);border:2px dashed var(--ink);border-radius:16px;padding:14px 18px;margin:14px 0}
 
 /* ---------- 마무리 ---------- */
@@ -437,13 +451,13 @@ var QUESTIONS = {
     q: '훈민정음을 만들 때 신하들은 어떻게 생각했나요?',
     segs: [
       {t: '세종대왕이 1443년에 훈민정음 28자를 만들었어. '},
-      {t: '그때 '},
-      {t: '모든 신하가 처음부터 기뻐하며 찬성했어.', wrong: true},
+      {t: '집현전 부제학 최만리 등 신하들도 '},
+      {t: '훈민정음을 만드는 것을 지지하는 글을 올렸어.', wrong: true},
       {t: ' 그래서 세종은 걱정 없이 1446년에 한글을 널리 알릴 수 있었어.'}
     ],
-    ox: {s: '세종은 1443년에 훈민정음 28자를 만들었고, 만들 때 모든 신하가 처음부터 기뻐하며 찬성했으며, 1446년에 한글을 널리 알렸다.', a: false},
-    truth: ['반대한 신하들도 있었어요.', '그래도 세종대왕은 한글을 만들어 널리 알렸어요.'],
-    wrongKey: '모든 신하',
+    ox: {s: '세종은 1443년에 훈민정음 28자를 만들었고, 집현전 부제학 최만리 등은 이를 지지하는 글을 올렸으며, 1446년에 한글을 널리 알렸다.', a: false},
+    truth: ['최만리 등은 반대하는 글(상소)을 올렸어요.', '그래도 세종대왕은 한글을 만들어 널리 알렸어요.'],
+    wrongKey: '지지하는 글',
     wrongKeys: ['모든신하','모두찬성','다찬성','모두기뻐','기뻐하며','처음부터기뻐','반대하는신하는없','반대가없','반대없'],
     card: {
       title: '훈민정음 확인 카드',
@@ -456,10 +470,10 @@ var QUESTIONS = {
       src: '참고: 국립국어원 한글 관련 자료, 세종실록 관련 해설 자료'
     },
     fix: [
-      {t: '반대한 신하들도 있었어요.', ok: true},
-      {t: '모든 신하가 처음부터 기뻐하며 찬성했어요.', ok: false}
+      {t: '최만리 등은 반대하는 글을 올렸어요.', ok: true},
+      {t: '최만리 등은 지지하는 글을 올렸어요.', ok: false}
     ],
-    fixedLine: '반대한 신하들도 있었어요.'
+    fixedLine: '최만리 등은 반대하는 글을 올렸어요.'
   },
   3: {
     id: 3, label: '③', title: '수원 화성 공사', likes: '3,017',
@@ -467,13 +481,13 @@ var QUESTIONS = {
     segs: [
       {t: '수원 화성은 약 2년 8개월 만에 완성됐어. '},
       {t: '정약용이 만든 거중기 덕분에 무거운 돌도 쉽게 들어 올렸고, 공사의 총책임은 채제공이 맡았어. '},
-      {t: '공사에 참여한 백성들은 '},
-      {t: '아무런 대가 없이', wrong: true},
-      {t: ' 일했지만, 모두 힘을 모아 열심히 해냈어.'}
+      {t: '공사에 참여한 백성들에게는 '},
+      {t: '품삯을 주지 않았지만', wrong: true},
+      {t: ', 모두 힘을 모아 열심히 해냈어.'}
     ],
-    ox: {s: '수원 화성은 약 2년 8개월 만에 완성되었고, 정약용이 만든 거중기를 썼으며, 공사의 총책임은 채제공이 맡았고, 일한 백성들은 아무런 대가 없이 일했다.', a: false},
+    ox: {s: '수원 화성은 약 2년 8개월 만에 완성되었고, 정약용이 만든 거중기를 썼으며, 공사의 총책임은 채제공이 맡았고, 일한 백성들에게는 품삯을 주지 않았다.', a: false},
     truth: ['일한 백성들에게는 임금(품삯)을 주었어요.', '너무 덥거나 추운 날에는 일을 쉬게 했어요.'],
-    wrongKey: '아무런 대가',
+    wrongKey: '품삯을 주지',
     wrongKeys: ['아무런대가','대가없이','대가를받지','대가는없','대가가없','무료','공짜','돈을받지','돈을못','임금을주지','품삯을주지','보수없이','무보수'],
     card: {
       title: '화성 공사 확인 카드',
@@ -487,7 +501,7 @@ var QUESTIONS = {
     },
     fix: [
       {t: '일한 만큼 임금(품삯)을 주었어요.', ok: true},
-      {t: '아무런 대가 없이 일을 시켰어요.', ok: false}
+      {t: '품삯을 주지 않고 일을 시켰어요.', ok: false}
     ],
     fixedLine: '일한 만큼 임금(품삯)을 주었어요.'
   },
@@ -557,7 +571,7 @@ var state;
 function freshState(){
   return {
     screen: 'intro',
-    ox: {}, cur: 0, view: 'q',
+    ox: {}, cur: 0, view: 'q', qtext: {}, revealGo: false,
     asked: {}, order: [],
     views: {1: 0, 2: 0, 3: 0}, hwViews: 0,
     findIdx: 2, fixed: {}, fixOrder: {}, nudge: {}, devOpen: [], closingShown: false,
@@ -618,6 +632,7 @@ function overCount(){
    ========================================================= */
 function go(screen){
   state.screen = screen;
+  if (screen === 'reveal') state.revealGo = false;
   render();
   window.scrollTo(0, 0);
 }
@@ -689,18 +704,26 @@ function hwScreen(){
   var body;
   if (state.view === 'ai'){
     var st = state.asked[id];
-    var ubub = st === 'typing'
-      ? '<div class="msg me"><div class="bubble" id="qbub" data-act="skiptype"><span id="qtext"></span><span class="caret"></span></div></div>'
-      : userBubble(q.q);
+    var mine = state.qtext[id] || q.q;
+    var ubub = st === 'input' ? '' : userBubble(mine);
+    var greet = st === 'input' ? botBubble('안녕! 나는 AI 학습도우미야. <b>궁금한 내용을 직접 써서</b> 물어봐 줘.<br><small class="eg">예) ' + esc(q.q) + '</small>') : '';
     var ans = st === 'done'
       ? botBubble(answerHTML(id))
       : st === 'dots'
         ? '<div class="msg"><span class="avatar sm">AI</span><div class="bubble"><span class="dots"><span></span><span></span><span></span></span></div></div>'
         : '';
+    var foot = st === 'input'
+      ? '<form class="qform" data-act-form="sendq" autocomplete="off">' +
+          '<div class="qrow"><input id="qin" type="text" maxlength="60" placeholder="여기에 질문을 써 보세요" aria-label="AI에게 물어볼 질문">' +
+          '<button class="btn big" type="button" data-act="sendq">보내기</button></div>' +
+          '<div class="qerr" id="qerr" aria-live="polite"></div>' +
+          '<div class="qrow2"><button class="btn ghost small" type="button" data-act="eg">예시 질문 넣기</button>' +
+          '<button class="btn small" type="button" data-act="backq">⬅ 문제로 돌아가기</button></div></form>'
+      : '<div class="qfoot"><button class="btn" type="button" data-act="backq"' + (st === 'done' ? '' : ' disabled') + '>⬅ 문제로 돌아가기</button></div>';
     body = '<section class="panel chatpanel" aria-label="AI 학습도우미">' +
       '<div class="chathead"><span class="avatar">AI</span><div><b>AI 학습도우미</b><small>궁금한 걸 물어보면 알려 줘요</small></div></div>' +
-      '<div class="chat" id="chat">' + ubub + ans + '</div>' +
-      '<div class="qfoot"><button class="btn" type="button" data-act="backq"' + (st === 'done' ? '' : ' disabled') + '>⬅ 문제로 돌아가기</button></div>' +
+      '<div class="chat" id="chat">' + greet + ubub + ans + '</div>' +
+      (st === 'input' ? '<div class="qfoot qinfoot">' + foot + '</div>' : foot) +
     '</section>';
   } else {
     var v = state.ox[id];
@@ -730,7 +753,7 @@ var typeTimer = null;
 function hwHook(){
   startTimer();
   clearInterval(typeTimer);
-  if (state.view === 'ai' && state.asked[ORDER[state.cur]] === 'typing') typeQuestion(ORDER[state.cur]);
+  if (state.view === 'ai' && state.asked[ORDER[state.cur]] === 'input'){ var qi = qs('#qin'); if (qi) qi.focus(); }
 }
 function stillHere(id, phase){
   return state.screen === 'hw' && state.view === 'ai' && ORDER[state.cur] === id && state.asked[id] === phase;
@@ -765,8 +788,26 @@ function typeQuestion(id){
 function askAI(){
   var id = ORDER[state.cur];
   state.view = 'ai';
-  if (state.asked[id] !== 'done') state.asked[id] = 'typing';
+  if (state.asked[id] !== 'done') state.asked[id] = 'input';
   render();
+}
+function sendQ(){
+  var id = ORDER[state.cur], el = qs('#qin'), er = qs('#qerr');
+  var v = el ? el.value.replace(/\s+/g, ' ').trim() : '';
+  if (state.asked[id] !== 'input') return;
+  if (v.length < 2){
+    if (er) er.textContent = '궁금한 내용을 한 줄 써 주세요.';
+    if (el) el.focus();
+    return;
+  }
+  state.qtext[id] = v;
+  state.asked[id] = 'dots';
+  render();
+  setTimeout(function(){
+    if (!stillHere(id, 'dots')) return;
+    state.asked[id] = 'done';
+    render();
+  }, 1300);
 }
 function startTimer(){
   if (state.timerOn) return;
@@ -1022,11 +1063,17 @@ function refreshDev(){
 }
 function calm0(){ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function revealScreen(){
+  var rights = ORDER.filter(function(id){ return !QUESTIONS[id].wrongKey; }).map(function(id){ return QUESTIONS[id].label + '번'; }).join(', ');
+  if (!state.revealGo){
+    return '<div class="narrow" style="max-width:980px"><div class="notice big"><h2 class="nh">📢 알려 줄 게 있어요</h2>' +
+      '<p>이 AI는 선생님이 수업을 위해 만든 도우미예요.<br><b>틀린 구절은 일부러 숨겼어요.</b></p>' +
+      '<p>실제로 쓰는 AI도 이렇게 틀린 내용을 자신 있게 말할 때가 있어요.<br>그래서 중요한 건 <b>확인하는 습관</b>이에요.</p>' +
+      '<p class="nsmall">(하지만 AI가 항상 틀리는 건 아니에요. ' + rights + ' 답은 맞았죠?)</p></div>' +
+      '<div class="bigq">그런데, AI는 왜 믿음직해 보였을까요?</div>' +
+      '<p style="text-align:center;margin-top:22px"><button class="btn big pulse" type="button" data-act="revealgo">이유 알아보기 ▶</button></p></div>';
+  }
   return '<div class="narrow" style="max-width:1120px"><h2>AI는 왜 믿음직해 보였을까요?</h2>' +
-    '<div class="notice"><b>알려 줄 게 있어요.</b> 이 AI는 선생님이 수업을 위해 만든 도우미예요. 틀린 구절은 일부러 숨겼어요. ' +
-    '실제로 쓰는 AI도 이렇게 틀린 내용을 자신 있게 말할 때가 있어요. 그래서 중요한 건 확인하는 습관이에요. ' +
-    '(하지만 AI가 항상 틀리는 건 아니에요. ' + ORDER.filter(function(id){ return !QUESTIONS[id].wrongKey; }).map(function(id){ return QUESTIONS[id].label + '번'; }).join(', ') + ' 답은 맞았죠?)</div>' +
-    '<p class="devprog">AI가 믿음직해 보인 이유예요. <b>상자를 눌러서</b> 확인해요 &nbsp;<span class="pill">' + devCount() + ' / ' + DEVS.length + '</span></p>' +
+    '<p class="devprog"><b>상자를 눌러서</b> 이유를 확인해요 &nbsp;<span class="pill">' + devCount() + ' / ' + DEVS.length + '</span></p>' +
     '<div class="devices">' + devCardsHTML() + '</div>' +
     (firstClosed() === -1 ? closingHTML() : '<p class="devhint">여섯 개를 모두 열면 마지막 말이 나와요</p>') +
     '</div>';
@@ -1035,6 +1082,9 @@ function revealScreen(){
 /* =========================================================
    이벤트
    ========================================================= */
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && e.target && e.target.id === 'qin'){ e.preventDefault(); sendQ(); }
+});
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-act]');
   if (!t){
@@ -1055,8 +1105,12 @@ document.addEventListener('click', function(e){
       refreshDev();
       break;
     case 'askai': askAI(); break;
-    case 'skiptype': if (state.asked[ORDER[state.cur]] === 'typing') toDots(ORDER[state.cur]); break;
-    case 'backq': state.view = 'q'; render(); break;
+    case 'revealgo': state.revealGo = true; render(); window.scrollTo(0, 0); break;
+    case 'sendq': sendQ(); break;
+    case 'eg': var ei = qs('#qin'); if (ei){ ei.value = QUESTIONS[ORDER[state.cur]].q; ei.focus(); } break;
+    case 'backq':
+      if (state.asked[ORDER[state.cur]] === 'input') delete state.asked[ORDER[state.cur]];
+      state.view = 'q'; render(); break;
     case 'nextq': if (state.ox[ORDER[state.cur]]){ state.cur++; state.view = 'q'; render(); } break;
     case 'card': openCard(id); break;
     case 'closecard': closeCard(); break;
