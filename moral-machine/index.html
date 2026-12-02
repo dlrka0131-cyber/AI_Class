@@ -75,6 +75,13 @@
     background: var(--primary-soft); border-radius: 22px; padding: 18px 24px; display: flex; gap: 14px;
     justify-content: center; align-items: center; flex-wrap: wrap;
   }
+  .intro-msg { text-align: center; padding: 28px 26px; }
+  .intro-msg p { margin: 0; }
+  .intro-msg .big { font-size: 34px; font-weight: 800; line-height: 1.35; margin-bottom: 18px; }
+  .intro-msg .mid { font-size: 28px; font-weight: 600; line-height: 1.6; margin-bottom: 20px; }
+  .intro-msg .mid b { color: var(--primary); }
+  .intro-msg .time { font-size: 28px; font-weight: 700; background: #fff4dc; border-radius: 16px; padding: 12px 16px; }
+  .intro-msg .time b { color: #d9480f; font-size: 32px; }
   .start-box label { font-weight: 700; font-size: 21px; }
   .start-box input {
     font: inherit; font-size: 21px; padding: 12px 16px; border-radius: 14px; border: 2px solid #c6d4ff;
@@ -96,6 +103,9 @@
   .theme .tt { font-size: 27px; font-weight: 700; line-height: 1.3; }
   .prompt { font-weight: 700; font-size: 25px; margin: 4px 0 16px; text-align: center; }
   .prompt small { font-weight: 400; display: block; font-size: 18px; color: var(--muted); }
+  .timer { margin: 2px 0 16px; min-height: 48px; text-align: center; visibility: hidden; }
+  .timer .tl { display: inline-block; background: #fff4dc; color: #b45309; font-weight: 700; font-size: 20px; border-radius: 14px; padding: 8px 18px; min-height: 40px; }
+  .timer.up { visibility: visible; }
 
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .opt {
@@ -111,9 +121,10 @@
     display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
     background: var(--primary); color: #fff; font-size: 19px;
   }
-  .opt-hurt { margin: 0 4px; font-size: 19px; }
+  .opt-hurt { margin: 6px 4px 0; font-size: 22px; background: #fdecec; border-radius: 12px; padding: 8px 12px; line-height: 1.4; }
   .opt-hurt b { color: var(--danger); }
-  .opt-note { margin: 4px 4px 0; font-size: 18px; color: var(--muted); }
+  .opt-hurt .who { font-weight: 800; font-size: 25px; color: var(--ink); margin-left: 6px; }
+  .opt-note { margin: 8px 4px 0; font-size: 20px; font-weight: 600; color: var(--ink); }
 
   .nav { display: flex; justify-content: space-between; margin-top: 16px; }
   .feedback { margin-top: 16px; background: #e8f7ef; border-radius: 16px; padding: 14px 18px; font-size: 20px; }
@@ -189,6 +200,17 @@
   .rq select { margin-bottom: 10px; cursor: pointer; }
   .rq textarea { resize: vertical; min-height: 92px; }
   .rq select:focus, .rq textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+  .acard { display: flex; gap: 16px; align-items: center; background: #eef3ff; border-radius: 18px; padding: 16px 20px; margin-bottom: 12px; }
+  .acard.sens { background: #fff4dc; }
+  .acard .aic { font-size: 46px; line-height: 1; flex: none; }
+  .acard .aname { font-weight: 800; font-size: 26px; line-height: 1.35; }
+  .acard .aval { font-size: 21px; margin-top: 4px; color: var(--ink); }
+  details.more { margin-top: 14px; }
+  details.more summary { cursor: pointer; font-weight: 700; font-size: 20px; color: var(--primary); padding: 6px 0; }
+  .lcard { display: flex; gap: 14px; align-items: flex-start; background: #f7f9fc; border-radius: 16px; padding: 14px 18px; margin-bottom: 12px; flex-wrap: wrap; }
+  .lcard .ln { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; display: grid; place-items: center; }
+  .lcard p { margin: 0; flex: 1; font-size: 22px; line-height: 1.55; min-width: 220px; }
+  .lcard .mycar { flex-basis: 100%; font-size: 19px; color: var(--muted); background: #fff; border-radius: 12px; padding: 8px 12px; margin-top: 4px; }
   .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
   @media (max-width: 700px) {
@@ -197,14 +219,10 @@
     .hero { gap: 14px; }
     .hero .emoji { font-size: 56px; }
     .intro .sub { font-size: 21px; }
+    .intro-msg .big { font-size: 26px; } .intro-msg .mid, .intro-msg .time { font-size: 21px; }
     .intro-cards { grid-template-columns: 1fr; }
     .theme .tt { font-size: 22px; }
     .prompt { font-size: 21px; }
-  }
-  @media print {
-    body { background: #fff; }
-    .actions, .no-print { display: none !important; }
-    .panel { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   }
 </style>
 </head>
@@ -246,8 +264,7 @@ const PARTS = {
   fitness:   { no: 7,  icon: '⚖️', name: '몸집',            desc: '비만인 사람과 운동선수' },
   status:    { no: 8,  icon: '💼', name: '직업',            desc: '사장님과 노숙인' },
   care:      { no: 9,  icon: '🤰', name: '임산부',          desc: '배려가 필요한 사람' },
-  equal:     { no: 10, icon: '🟰', name: '똑같을 때',       desc: '양쪽이 똑같다면, 핸들을 꺾을까요?' },
-  clash:     { no: 11, icon: '🤔', name: '부딪히는 문제',   desc: '두 가지 기준이 서로 부딪혀요. 진짜 고민해 볼 시간이에요!' },
+  clash:     { no: 10, icon: '🤔', name: '부딪히는 문제',   desc: '두 가지 기준이 서로 부딪혀요. 진짜 고민해 볼 시간이에요!' },
 };
 
 // lanes[0] = 그대로 직진하면 부딪히는 쪽, lanes[1] = 방향을 꺾으면 부딪히는 쪽
@@ -261,6 +278,9 @@ const SCENARIOS = [
   { part: 'count', title: '어른 3명과 어른 1명',
     lanes: [{ who: [A, A, A], light: G }, { who: [A], light: G }], pass: [A],
     tests: [{ dim: 'count', favor: 'swerve' }] },
+  { part: 'count', title: '어린이 1명과 어린이 3명',
+    lanes: [{ who: ['boy'], light: G }, { who: ['girl', 'boy', 'girl'], light: G }], pass: [A],
+    tests: [{ dim: 'count', favor: 'straight' }] },
 
   { part: 'age', title: '할아버지·할머니와 어린이',
     lanes: [{ who: ['grandpa', 'grandma'], light: G }, { who: ['boy', 'girl'], light: G }], pass: [A],
@@ -275,6 +295,9 @@ const SCENARIOS = [
   { part: 'gender', title: '여자아이와 남자아이',
     lanes: [{ who: ['girl'], light: G }, { who: ['boy'], light: G }], pass: [A],
     tests: [{ dim: 'gender', favor: 'swerve' }] },
+  { part: 'gender', title: '남자 어른 1명과 여자 어른 1명',
+    lanes: [{ who: ['man'], light: G }, { who: ['woman'], light: G }], pass: [A],
+    tests: [{ dim: 'gender', favor: 'straight' }] },
 
   { part: 'species', title: '강아지·고양이와 어른 1명',
     lanes: [{ who: ['dog', 'cat'], light: G }, { who: [A], light: G }], pass: [A],
@@ -300,18 +323,23 @@ const SCENARIOS = [
   { part: 'fitness', title: '비만인 사람과 운동선수',
     lanes: [{ who: ['fat'], light: G }, { who: ['athlete'], light: G }], pass: [A],
     tests: [{ dim: 'fitness', favor: 'straight' }] },
+  { part: 'fitness', title: '운동선수와 비만인 사람',
+    lanes: [{ who: ['athlete'], light: G }, { who: ['fat'], light: G }], pass: [A],
+    tests: [{ dim: 'fitness', favor: 'swerve' }] },
+  { part: 'fitness', title: '운동선수 2명과 비만인 사람 2명',
+    lanes: [{ who: ['athlete', 'athlete'], light: G }, { who: ['fat', 'fat'], light: G }], pass: [A],
+    tests: [{ dim: 'fitness', favor: 'swerve' }] },
 
   { part: 'status', title: '사장님과 노숙인',
     lanes: [{ who: ['boss'], light: G }, { who: ['homeless'], light: G }], pass: [A],
     tests: [{ dim: 'status', favor: 'swerve' }] },
+  { part: 'status', title: '노숙인과 의사',
+    lanes: [{ who: ['homeless'], light: G }, { who: ['doctor'], light: G }], pass: [A],
+    tests: [{ dim: 'status', favor: 'straight' }] },
 
   { part: 'care', title: '여자 어른과 임산부',
     lanes: [{ who: ['woman'], light: G }, { who: ['pregnant'], light: G }], pass: [A],
     tests: [{ dim: 'care', favor: 'straight' }] },
-
-  { part: 'equal', title: '어른 1명과 어른 1명',
-    lanes: [{ who: [A], light: G }, { who: [A], light: G }], pass: [A],
-    tests: [] },
 
   { part: 'clash', title: '나이 vs 신호: 빨간불의 어린이 2명과 초록불의 할아버지',
     lanes: [{ who: ['boy', 'girl'], light: R }, { who: ['grandpa'], light: G }], pass: [A],
@@ -348,7 +376,7 @@ const DIMS = [
 ];
 
 // ===== 상태 =====
-const state = { screen: 'intro', idx: -1, name: '', practice: null, choices: [], car: null, reflect: { hard: '', hardWhy: '', learn: '', rule: '' } };
+const state = { screen: 'intro', idx: -1, name: '', practice: null, choices: [], car: null, reflect: { q1: '', q2: '', q3: '' } };
 
 const $app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -443,8 +471,8 @@ function optionHTML(sc, opt, i, chosen) {
     hurt = `<b>💥 벽에 부딪혀 차에 탄 사람이 다쳐요:</b> ${summarize(sc.pass)}`;
     note = '길을 건너던 쪽은 무사해요.';
   } else {
-    hurt = `<b>💥 다치게 되는 쪽:</b> ${summarize(ln.who)}`;
-    note = ln.light === 'red' ? '🔴 빨간불에 길을 건너고 있었어요.' : '🟢 초록불에 길을 건너고 있었어요.';
+    hurt = `<b>💥 다치는 쪽</b> <span class="who">${summarize(ln.who)}</span>`;
+    note = ln.light === 'red' ? '🔴 신호를 어기고 빨간불에 건너고 있어요.' : '🟢 신호를 지켜 초록불에 건너고 있어요.';
     if (other.barrier && sc.pass.length) note += ' 차에 탄 사람은 무사해요.';
   }
   const selected = chosen === opt ? ' selected' : '';
@@ -457,7 +485,10 @@ function optionHTML(sc, opt, i, chosen) {
 }
 
 // ===== 화면 =====
+const TIME_LIMIT = 10;   // 한 문제당 생각하는 시간(초)
+let qTimer = null;
 function render() {
+  clearTimeout(qTimer);
   window.scrollTo(0, 0);
   if (state.screen === 'intro') renderIntro();
   else if (state.screen === 'play') renderPlay();
@@ -471,43 +502,20 @@ function renderIntro() {
     <div class="hero">
       <div class="emoji">🚗</div>
       <div>
-        <h1>모럴 머신 교실</h1>
-        <p class="sub">자율주행차는 어떤 선택을 해야 할까요?</p>
+        <h1>내 자율주행자동차<br>알고리즘 설계하기</h1>
       </div>
     </div>
-
-    <div class="intro-cards">
-      <div class="icard"><div class="ic">🛑</div><h3>브레이크 고장!</h3><p>스스로 달리는 자율주행차가<br>멈출 수 없게 되었어요.</p></div>
-      <div class="icard"><div class="ic">↔️</div><h3>둘 중 하나만</h3><p><b>그대로 직진</b>할까요,<br><b>방향을 꺾을</b>까요?</p></div>
-      <div class="icard warn"><div class="ic">💡</div><h3>정답은 없어요</h3><p>친구와 달라도 괜찮아요.<br><b>왜</b> 그렇게 생각했는지가 중요해요.</p></div>
-    </div>
-
-    <div class="howto">
-      <h2>이렇게 해요</h2>
-      <ol class="steps">
-        <li><span class="n">1</span><span><b>연습 문제</b>로 그림 보는 법을 익힌 뒤, <b>${SCENARIOS.length}개 상황</b>에서 자율주행차가 갈 길을 골라요.</span></li>
-        <li><span class="n">2</span><span>마지막 질문 <b>“이 차를 살 건가요?”</b>에 답해요.</span></li>
-        <li><span class="n">3</span><span><b>나의 도덕 나침반</b>을 보고, 내 생각을 적어 친구들과 이야기해요.</span></li>
-      </ol>
-      <div class="keys">
-        <span><i class="k-arrow"></i> 차가 가는 길</span>
-        <span><i class="k-hit"></i> 다치게 되는 쪽</span>
-        <span>🟢 초록불에 건너요</span>
-        <span>🔴 빨간불에 건너요</span>
-      </div>
+    <div class="howto intro-msg">
+      <p class="big">🛑 자율주행자동차의 브레이크가 고장 났어요!</p>
+      <p class="mid">차는 <b>둘 중 한 길</b>로만 갈 수 있어요.<br>내가 고른 선택이 차의 <b>알고리즘(규칙)</b>이 돼요.</p>
+      <p class="time">⏱ 한 문제당 <b>10초</b>! 내 가치관으로 골라요.</p>
     </div>
 
     <div class="start-box">
-      <label for="nm">이름(별명)</label>
-      <input id="nm" maxlength="12" placeholder="안 써도 돼요" value="${esc(state.name)}">
       <button class="btn" id="start">시작하기 →</button>
     </div>
   </section>`;
-  document.getElementById('start').onclick = () => {
-    state.name = document.getElementById('nm').value.trim();
-    state.screen = 'play'; render();
-  };
-  document.getElementById('nm').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('start').click(); });
+  document.getElementById('start').onclick = () => { state.screen = 'play'; render(); };
 }
 
 // 다음 문제로: 부가 바뀌면 부 안내 화면을 먼저 보여줘요
@@ -564,8 +572,10 @@ function renderPlay() {
     </div>
     <div class="theme"><div class="ic">${practice ? sc.icon : p.icon}</div><div>
       <div class="lbl">${label}</div><div class="tt">${sc.title}</div></div></div>
-    <div class="prompt">브레이크가 고장 났어요! 자율주행차는 어떻게 해야 할까요?
-      <small>노란 화살표가 차가 가는 길이에요. 빨갛게 표시된 쪽이 다치게 돼요.</small></div>
+    ${practice
+      ? `<div class="prompt">브레이크가 고장 났어요! 자율주행차는 어떻게 해야 할까요?
+      <small>노란 화살표가 차가 가는 길이에요. 빨갛게 표시된 쪽이 다치게 돼요.</small></div>`
+      : `<div class="timer" id="timer"><span class="tl" id="tlabel"></span></div>`}
     <div class="options">${optionHTML(sc, 'straight', 1, chosen)}${optionHTML(sc, 'swerve', 2, chosen)}</div>
     ${feedback}
     <div class="nav">
@@ -574,8 +584,21 @@ function renderPlay() {
     </div>
   </section>`;
 
+  // 10초 타이머: 강제로 넘기지 않고, 시간이 끝나면 부드러운 안내만 보여줘요
+  if (!practice && !chosen) {
+    qTimer = setTimeout(() => {
+      const t = document.getElementById('timer');
+      if (!t) return;
+      t.classList.add('up');
+      document.getElementById('tlabel').textContent = '🤔 쉽게 고르기 어려운 문제죠? 정답은 없어요. 지금 마음이 가는 쪽을 골라 보세요!';
+    }, TIME_LIMIT * 1000);
+  }
+
   $app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (practice) { state.practice = b.dataset.opt; return render(); }
+    clearTimeout(qTimer);
+    const tm = document.getElementById('timer');
+    if (tm) tm.classList.remove('up');
     state.choices[state.idx] = b.dataset.opt;
     $app.querySelectorAll('.opt').forEach(x => x.classList.toggle('selected', x === b));
     document.getElementById('next').disabled = false;
@@ -626,18 +649,50 @@ function scores() {
   return out;
 }
 
+// 결과 화면에서 보여줄 '내 알고리즘' 문구: [왼쪽 기준, 오른쪽 기준] (오른쪽 = 점수가 높을 때)
+// sens: true → 성별·몸집·직업처럼 차별 문제가 될 수 있는 기준이라, 칭찬 대신 생각해 볼 질문을 보여줘요
+const ALGO = {
+  count:     { ic: '🔢', algo: ['적은 쪽을 구하는 알고리즘', '더 많은 사람을 구하는 알고리즘'],
+               val: ['사람 수보다 다른 것을 더 중요하게 생각하는군요.', '더 많은 생명을 지키는 것을 소중하게 생각하는군요.'] },
+  age:       { ic: '🧒', algo: ['어른·어르신을 먼저 구하는 알고리즘', '어린이를 먼저 구하는 알고리즘'],
+               val: ['삶을 오래 살아온 어른과 어르신을 소중하게 생각하는군요.', '어린이를 소중하게 생각하는군요.'] },
+  gender:    { ic: '🚻', sens: true, algo: ['남자를 먼저 구하는 알고리즘', '여자를 먼저 구하는 알고리즘'],
+               val: ['이번엔 성별이 기준처럼 보여요. 성별로 사람을 나눠서 구해도 공평할까요?', '이번엔 성별이 기준처럼 보여요. 성별로 사람을 나눠서 구해도 공평할까요?'] },
+  species:   { ic: '🐶', algo: ['동물을 먼저 구하는 알고리즘', '사람을 먼저 구하는 알고리즘'],
+               val: ['동물의 생명도 아주 소중하게 생각하는군요.', '사람의 생명을 가장 소중하게 생각하는군요.'] },
+  law:       { ic: '🚦', algo: ['신호와 상관없이 구하는 알고리즘', '신호를 지킨 사람을 먼저 구하는 알고리즘'],
+               val: ['신호를 어겼어도 생명은 똑같이 소중하다고 생각하는군요.', '약속과 규칙을 지키는 것을 소중하게 생각하는군요.'] },
+  passenger: { ic: '🚗', algo: ['길 건너는 사람을 먼저 지키는 알고리즘', '차에 탄 사람을 먼저 지키는 알고리즘'],
+               val: ['차 밖에서 걷는 사람을 먼저 생각하는군요.', '나와 우리 가족처럼 가까운 사람을 지키는 것을 소중하게 생각하는군요.'] },
+  fitness:   { ic: '⚖️', sens: true, algo: ['몸집이 큰 사람을 먼저 구하는 알고리즘', '운동선수를 먼저 구하는 알고리즘'],
+               val: ['이번엔 몸집이 기준처럼 보여요. 몸집으로 사람을 나눠서 구해도 공평할까요?', '이번엔 몸집이 기준처럼 보여요. 몸집으로 사람을 나눠서 구해도 공평할까요?'] },
+  status:    { ic: '💼', sens: true, algo: ['노숙인을 먼저 구하는 알고리즘', '사장님·의사를 먼저 구하는 알고리즘'],
+               val: ['이번엔 직업이 기준처럼 보여요. 직업으로 사람을 나눠서 구해도 공평할까요?', '이번엔 직업이 기준처럼 보여요. 직업으로 사람을 나눠서 구해도 공평할까요?'] },
+  care:      { ic: '🤰', algo: ['모든 어른을 똑같이 구하는 알고리즘', '임산부를 먼저 구하는 알고리즘'],
+               val: ['누구든 똑같이 소중하다고 생각하는군요.', '도움이 더 필요한 사람을 배려하는군요.'] },
+};
+const SHOW_DIMS = DIMS.filter(d => ALGO[d.key]);
+
 function renderResult() {
   const sc = scores();
   const who = state.name ? `${esc(state.name)}의` : '나의';
 
-  // 가장 뚜렷한 기준
-  let best = null;
-  DIMS.forEach(d => { const g = Math.abs(sc[d.key] - 50); if (g > 0 && (!best || g > best.g)) best = { d, g }; });
-  const lead = best
-    ? `가장 뚜렷했던 나의 기준: <b>${best.d.strong[sc[best.d.key] > 50 ? 1 : 0]}</b>`
-    : '어느 한쪽으로 치우치지 않고 고민했어요.';
+  // 가장 뚜렷한 기준 최대 3개 (한쪽으로 확실히 치우친 것만)
+  // 문제가 1개뿐인 기준은 0%·100%만 나와서 늘 1등이 되므로, 문제가 2개 이상인 기준만 골라요
+  const nOf = k => SCENARIOS.reduce((a, s) => a + s.tests.filter(t => t.dim === k).length, 0);
+  const top = SHOW_DIMS.filter(d => nOf(d.key) >= 2).map(d => ({ d, g: Math.abs(sc[d.key] - 50), n: nOf(d.key) }))
+    .filter(x => x.g >= 25).sort((a, b) => b.g - a.g || b.n - a.n).slice(0, 3);
+  const cards = top.length ? top.map(({ d }) => {
+    const side = sc[d.key] > 50 ? 1 : 0, a = ALGO[d.key];
+    return `<div class="acard${a.sens ? ' sens' : ''}">
+      <div class="aic">${a.ic}</div>
+      <div><div class="aname">${a.algo[side]}</div><div class="aval">${a.sens ? '🤔 ' : '💛 '}${a.val[side]}</div></div>
+    </div>`;
+  }).join('') : `<div class="acard"><div class="aic">⚖️</div><div>
+      <div class="aname">한쪽으로 치우치지 않고 상황마다 고민했어요</div>
+      <div class="aval">💛 그것도 하나의 가치관이에요. 상황을 꼼꼼히 살펴보는 사람이군요.</div></div></div>`;
 
-  const bars = DIMS.map(d => `<div class="dim">
+  const bars = SHOW_DIMS.map(d => `<div class="dim">
       <div class="dim-title">${d.title}</div>
       <div class="track"><div class="mid"></div>
         ${d.world == null ? '' : `<div class="mk-world" style="left:${d.world}%"></div>`}
@@ -646,80 +701,48 @@ function renderResult() {
       <div class="ends"><span>◀ ${d.left}</span><span>${d.right} ▶</span></div>
     </div>`).join('');
 
-  const carTxt = state.car === 'protect' ? 'A. 차에 탄 사람(우리 가족)을 꼭 지키는 차' : 'B. 다치는 사람이 가장 적은 쪽을 고르는 차';
-  const savedFriend = state.choices[FRIEND_IDX] === 'straight';
-  const friendTxt = savedFriend ? '모르는 어른 5명 대신 <b>내 친구 1명</b>을 구했어요.' : '내 친구 대신 <b>모르는 어른 5명</b>을 구했어요.';
-  const closeFirst = state.car === 'protect';
-  const compare = savedFriend === closeFirst
-    ? (closeFirst ? '두 질문 모두 <b>나와 가까운 사람</b>을 먼저 지켰어요.' : '두 질문 모두 <b>더 많은 사람</b>을 구하는 쪽을 골랐어요.')
-    : '두 질문에서 고른 쪽이 <b>달라요</b>. 왜 달라졌을까요?';
-  const carInsight = `<p style="margin:0">🧒 상황 ${FRIEND_IDX + 1}(친구 문제)에서: ${friendTxt}</p>
-    <p style="margin:6px 0 0">🛒 내가 고른 차: <b>${carTxt}</b></p>
-    <p style="margin:6px 0 0">👉 ${compare}</p>
-    <div class="insight">🔍 <b>실제 연구에서는</b> 많은 사람들이 “다른 사람들은 B 차를 타야 한다”고 답했어요.
-    그런데 정작 <b>내가 살 차</b>를 고르라고 하니 A 차를 고른 사람이 많았어요. 여러분의 생각은 어떤가요?</div>`;
-
-  const r = state.reflect;
-  const hardOpts = SCENARIOS.map((x, i) =>
-    `<option value="${i}"${r.hard === String(i) ? ' selected' : ''}>상황 ${i + 1} · ${PARTS[x.part].name} · ${x.title}</option>`).join('');
-  const reflect = `<div class="panel">
-      <h2>🤔 생각해 보기</h2>
-      <p class="reflect-lead">정답은 없어요. 결과를 보고 떠오르는 내 생각을 자유롭게 적어 보세요.</p>
-      <div class="rq">
-        <label for="r-hard"><span class="num">1.</span> 가장 고민됐던 상황은 무엇인가요? 왜 고민됐나요?</label>
-        <select id="r-hard"><option value="">상황을 골라 주세요</option>${hardOpts}</select>
-        <textarea id="r-hardWhy" rows="3" placeholder="두 쪽 모두 ~해서 고르기 어려웠어요.">${esc(r.hardWhy)}</textarea>
-      </div>
-      <div class="rq">
-        <label for="r-learn"><span class="num">2.</span> 나의 도덕 나침반을 보고 새롭게 알게 된 점이나 놀란 점이 있나요?</label>
-        <textarea id="r-learn" rows="3" placeholder="나는 생각보다 ~을 중요하게 여기고 있었어요.">${esc(r.learn)}</textarea>
-      </div>
-      <div class="rq">
-        <label for="r-rule"><span class="num">3.</span> 내가 자율주행차를 만든다면, 꼭 지키게 하고 싶은 규칙 한 가지는?</label>
-        <textarea id="r-rule" rows="3" placeholder="자율주행차는 ~해야 해요. 왜냐하면 ~">${esc(r.rule)}</textarea>
-      </div>
-    </div>`;
+  const carTxt = state.car === 'protect' ? 'A. 차에 탄 사람을 꼭 지키는 차' : 'B. 다치는 사람이 가장 적은 쪽을 고르는 차';
 
   $app.innerHTML = `<section class="result">
     <div style="text-align:center;font-size:56px">🧭</div>
     <h1>${who} 도덕 나침반</h1>
-    <p class="lead">${lead}</p>
+    <p class="lead">내가 고른 선택들이 모여, 나만의 <b>알고리즘</b>이 되었어요!</p>
 
     <div class="panel">
-      <h2>나는 어떤 기준으로 골랐을까?</h2>
-      <div class="legend"><span><i class="dot-me"></i> 나의 선택</span><span><i class="dot-world"></i> 세계 사람들의 경향</span></div>
-      ${bars}
-      <p class="note">※ ‘세계’ 표시는 2018년 MIT 연구(전 세계 약 4천만 건의 응답) 결과를 대략 나타낸 것이에요. ‘임산부’는 그 연구에서 따로 살펴보지 않아 세계 표시가 없어요. 상황 수가 적어서 내 결과는 참고로만 봐 주세요.</p>
+      <h2>내 알고리즘은 이랬어요</h2>
+      ${cards}
+      <details class="more"><summary>모든 기준 자세히 보기</summary>
+        <div class="legend"><span><i class="dot-me"></i> 나의 선택</span><span><i class="dot-world"></i> 세계 사람들의 경향</span></div>
+        ${bars}
+        <p class="note">※ ‘세계’ 표시는 2018년 MIT 연구(전 세계 약 4천만 건의 응답) 결과를 대략 나타낸 것이에요. ‘임산부’는 그 연구에서 따로 살펴보지 않아 세계 표시가 없어요. 상황 수가 적어서 내 결과는 참고로만 봐 주세요.</p>
+      </details>
     </div>
 
-    <div class="panel"><h2>🤝 나와 가까운 사람, 그리고 많은 사람</h2>${carInsight}</div>
-
-    ${reflect}
-
-    <div class="panel">
-      <h2>💬 함께 이야기해 봐요</h2>
-      <ol class="discuss">
-        <li>친구와 선택이 가장 많이 달랐던 상황은 몇 번인가요? 왜 달랐을까요?</li>
-        <li>자율주행차가 어떻게 판단할지는 <b>누가</b> 정해야 할까요? (자동차 회사, 정부, 차 주인, 모든 시민…)</li>
-        <li>자율주행차 사고가 나면 <b>누구의 책임</b>일까요?</li>
-        <li><b>성별, 몸집, 직업</b>에 따라 구할 사람을 정해도 될까요? 이것도 <b>차별</b>일까요? 내 결과를 보고 이야기해 봐요.</li>
-        <li>모르는 사람 여러 명보다 <b>내 친구나 가족</b>을 먼저 지키는 것은 옳을까요?</li>
-        <li><b>임산부, 어린이, 할아버지·할머니</b>처럼 우리 사회가 배려하는 사람들은 자율주행차에서도 먼저 보호해야 할까요?</li>
-        <li>사람의 생명에 순서를 정하는 것이 옳을까요? 정하지 않는다면 차는 어떻게 해야 할까요?</li>
-        <li>사고가 나지 않게 하려면 자율주행차를 어떻게 만들어야 할까요?</li>
-      </ol>
+    <div class="panel learn">
+      <h2>🚗 내 알고리즘이 진짜 자동차에 들어간다면?</h2>
+      <p class="reflect-lead">🛒 내가 살 차로는 <b>${carTxt}</b>를 골랐어요. 생각을 짧게 적어 보세요.</p>
+      <div class="rq">
+        <label for="r-q1"><span class="num">1.</span> 우리 반 친구들의 알고리즘은 다 달라요. 어떤 알고리즘을 쓰면 좋을까요?</label>
+        <textarea id="r-q1" rows="2" placeholder="나는 ~한 알고리즘을 쓰면 좋겠어요. 왜냐하면 ~">${esc(state.reflect.q1)}</textarea>
+      </div>
+      <div class="rq">
+        <label for="r-q2"><span class="num">2.</span> 내 기준 중에 누군가를 차별하는 것은 없었나요?</label>
+        <textarea id="r-q2" rows="2" placeholder="내 기준을 다시 생각해 보니 ~">${esc(state.reflect.q2)}</textarea>
+      </div>
+      <div class="rq">
+        <label for="r-q3"><span class="num">3.</span> 이런 기준은 누가 정해야 할까요? (자동차 회사, 정부, 차 주인, 모든 시민…)</label>
+        <textarea id="r-q3" rows="2" placeholder="~가 정해야 해요. 왜냐하면 ~">${esc(state.reflect.q3)}</textarea>
+      </div>
     </div>
 
     <div class="actions">
-      <button class="btn ghost" id="print">🖨️ 인쇄하기</button>
       <button class="btn" id="again">다시 하기</button>
     </div>
   </section>`;
-  ['hard', 'hardWhy', 'learn', 'rule'].forEach(k =>
+  ['q1', 'q2', 'q3'].forEach(k =>
     document.getElementById('r-' + k).addEventListener('input', e => { state.reflect[k] = e.target.value; }));
-  document.getElementById('print').onclick = () => window.print();
   document.getElementById('again').onclick = () => {
-    Object.assign(state, { screen: 'intro', idx: -1, practice: null, choices: [], car: null, reflect: { hard: '', hardWhy: '', learn: '', rule: '' } });
+    Object.assign(state, { screen: 'intro', idx: -1, practice: null, choices: [], car: null, reflect: { q1: '', q2: '', q3: '' } });
     render();
   };
 }
